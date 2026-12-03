@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="76" viewBox="0 0 100 76" fill="none">
+  <defs>
+    <linearGradient id="wall" x1="43" y1="18" x2="43" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef6"/><stop offset="1" stop-color="#d6d2c5"/></linearGradient>
+    <linearGradient id="glass" x1="30" y1="28" x2="60" y2="63" gradientUnits="userSpaceOnUse"><stop stop-color="#54717b"/><stop offset=".5" stop-color="#273d45"/><stop offset="1" stop-color="#9bacb0"/></linearGradient>
+    <linearGradient id="roof" x1="20" y1="15" x2="78" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#494843"/><stop offset="1" stop-color="#272e2d"/></linearGradient>
+  </defs>
+  <ellipse cx="51" cy="69" rx="43" ry="4" fill="#3a5357" opacity=".15"/>
+  <path d="m8 65 62-5 23 8-62 5z" fill="#e4e1d8"/>
+  <path d="M19 36h45v31H19z" fill="url(#wall)"/>
+  <path d="m64 36 17 7v23l-17 1z" fill="#a6a89f"/>
+  <path d="M27 24h35v20H27z" fill="url(#wall)"/>
+  <path d="m62 24 12 4v20l-12-4z" fill="#b9b9ad"/>
+  <path d="m21 22 30-8 27 10-16 3-35-1z" fill="url(#roof)"/>
+  <path d="m21 22 6 4 35 1 16-3v4l-16 3-35-2-6-3z" fill="#272c29"/>
+  <path d="M32 31h11v13H32zM48 31h10v13H48z" fill="url(#glass)" stroke="#424a45" stroke-width="1.4"/>
+  <path d="M37 31v13M53 31v13" stroke="#bbbdb4" stroke-width=".7"/>
+  <path d="m13 43 51-2 23 7-23 3-51-3z" fill="#f4f1e6"/>
+  <path d="m13 48 51 3 23-3v3l-23 3-51-3z" fill="#bdbfb6"/>
+  <path d="M25 52h19v15H25z" fill="url(#glass)" stroke="#454d47" stroke-width="1.3"/>
+  <path d="M34 52v15" stroke="#c9c9bc"/>
+  <path d="M49 52h9v15h-9z" fill="#655342"/>
+  <path d="M53 53h3v11h-3z" fill="#344b50"/>
+  <path d="m68 54 10-1v12l-10 1z" fill="url(#glass)" stroke="#4c5851"/>
+  <path d="M17 51h3v17h-3zM61 52h3v16h-3z" fill="#f8f6ea"/>
+  <path d="M22 44h40v5H22z" stroke="#686f68" stroke-width=".7"/>
+  <path d="M26 44v5M33 44v5M40 44v5M47 44v5M54 44v5" stroke="#686f68" stroke-width=".6"/>
+  <path d="M46 67h17v2H46zM43 69h22v2H43z" fill="#cbc9bd"/>
+  <path d="M13 62h6l-1 6h-4zM82 61h6l-1 6h-4z" fill="#8c7962"/>
+  <circle cx="16" cy="59" r="5" fill="#526c4d"/><circle cx="85" cy="58" r="5" fill="#69865a"/>
+</svg>

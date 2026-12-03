@@ -1,0 +1,156 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 780px;
+  min-height: max(780px, 100svh);
+  flex-direction: column;
+  overflow: clip;
+  padding: 0 28px 28px;
+  background: #8db6cc;
+  color: #fff;
+}
+
+.background { z-index: -3; object-fit: cover; object-position: center 66%; }
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(180deg, rgb(25 59 78 / 22%) 0%, rgb(35 65 83 / 8%) 47%, transparent 65%, rgb(18 37 35 / 13%) 100%);
+}
+
+.header { display: flex; min-height: 88px; align-items: center; justify-content: space-between; gap: 32px; padding: 0 16px; }
+.logo { color: #fff; font-size: 25px; font-weight: 750; letter-spacing: .16em; text-decoration: none; }
+.navigation { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 40px); }
+.navigation :is(button, a) { display: flex; min-height: 44px; align-items: center; padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; text-shadow: 0 1px 10px #36566940; }
+.navigation :is(button, a):hover { color: #e4f4fc; }
+.navigation button[aria-disabled="true"] { cursor: default; }
+.navigation .login { min-height: 36px; min-width: 102px; justify-content: center; border: 1px solid rgb(255 255 255 / 65%); border-radius: 30px; padding: 4px 24px; }
+.menuToggle { display: none; }
+
+.intro { position: relative; width: 100%; max-width: 1190px; margin: clamp(80px, 11svh, 140px) auto 0; text-align: center; }
+.heading { margin: 0; font-size: clamp(48px, 5.7vw, 84px); font-weight: 400; letter-spacing: -.055em; line-height: 1.08; text-wrap: balance; }
+.headlineRow { display: block; }
+.muted { color: #deecf2; }
+.miniHouse { display: inline-flex; width: 1.2em; height: .9em; margin: 0 .045em; vertical-align: -.075em; filter: drop-shadow(0 5px 6px #223c4320); }
+.miniHouse img { width: 100%; height: 100%; object-fit: contain; }
+.subtitle { margin: 23px auto 0; color: #f2f7fa; font-size: 14px; font-weight: 350; line-height: 1.6; letter-spacing: -.025em; }
+
+.propertyMarker { position: absolute; display: flex; align-items: center; gap: 12px; color: #313737; font-size: 11px; font-weight: 450; white-space: nowrap; }
+.propertyMarker::before { position: absolute; inset: -8px -17px; z-index: -1; border: 1px solid #ffffffa6; border-radius: 30px; background: #fffffff0; box-shadow: 0 3px 18px #3455630a; content: ""; }
+.propertyMarker > span { width: 9px; height: 9px; flex-shrink: 0; border: 1.5px solid white; border-radius: 50%; background: #222d2c; box-shadow: 0 0 0 1px #27342f33; }
+.buyMarker { top: clamp(125px, 17svh, 160px); right: 24%; }
+.buyMarker > span { position: absolute; left: -34px; }
+.sellMarker { top: 59%; left: 13%; }
+.sellMarker > span { position: absolute; right: -34px; }
+.rentMarker { top: 68%; right: 16%; }
+.rentMarker > span { position: absolute; left: -34px; }
+
+.searchPanel { position: relative; width: 100%; max-width: 1600px; margin: auto auto 0; border: 1px solid #fff; border-radius: 19px; padding: 23px 25px 24px; background: #fff; color: #262a29; box-shadow: 0 16px 60px #1b33331a; }
+.panelTop { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 23px; }
+.purposeSwitch { display: flex; width: 208px; margin: 0; padding: 4px; border: 0; border-radius: 11px; background: #f5f5f5; }
+.purposeOption { position: relative; flex: 1; cursor: pointer; }
+.purposeOption input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.purposeOption span { display: flex; min-height: 39px; justify-content: center; align-items: center; border-radius: 8px; font-size: 12px; transition: color .18s, background-color .18s, box-shadow .18s; }
+.purposeOption input:checked + span { background: #202322; color: #fff; box-shadow: 0 2px 5px #00000015; }
+.purposeOption input:focus-visible + span { outline: 3px solid #406c86; outline-offset: 3px; }
+.reviews { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.avatars { display: flex; padding-right: 3px; }
+.avatars img { width: 27px; height: 27px; margin-left: -7px; border: 2px solid white; border-radius: 50%; object-fit: cover; background: #d8e2e7; }
+.reviews p { margin: 0; color: #6f7473; font-size: 10px; }
+.reviews strong { color: #303635; font-weight: 600; }
+.star { margin-right: 3px; color: #d9b629; font-size: 13px; }
+.filterGrid { display: grid; grid-template-columns: 1.12fr 1fr 1fr 1.04fr 1fr; align-items: end; gap: 15px; }
+.filter { min-width: 0; }
+.filter > label { display: block; margin-bottom: 9px; color: #656968; font-size: 13px; }
+.selectWrap { position: relative; }
+.selectWrap select { width: 100%; min-height: 50px; appearance: none; border: 1px solid #eeeeed; border-radius: 9px; padding: 0 35px 0 14px; background: #f7f7f6; color: #353a38; font: inherit; font-size: 12px; cursor: pointer; transition: border-color .18s, background-color .18s; }
+.selectWrap select:hover { border-color: #c7d2d6; background: #f1f4f3; }
+.chevron { position: absolute; top: calc(50% - 7px); right: 13px; color: #555e5b; pointer-events: none; }
+.currency { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: #949a97; font-size: 13px; pointer-events: none; }
+.selectWrap .priceSelect { padding-left: 31px; }
+.searchButton { display: flex; min-height: 50px; align-items: center; justify-content: center; gap: 18px; border: 1px solid #3c403e; border-radius: 9px; background: linear-gradient(#3a3d3b, #202321); box-shadow: inset 0 0 0 3px #ffffff0c, 0 2px 3px #0000000a; color: #fff; font: inherit; font-size: 13px; cursor: pointer; transition: background .18s, box-shadow .18s; }
+.searchButton:hover { background: #354940; box-shadow: 0 4px 14px #193c3626; }
+.searchButton:active { background: #1b3027; }
+.searchNotice { position: absolute; right: 25px; bottom: calc(100% + 12px); max-width: calc(100% - 50px); margin: 0; border-radius: 10px; background: #fff; color: #303c37; font-size: 12px; line-height: 1.6; box-shadow: 0 4px 24px #1b33331a; }
+.searchNotice:not(:empty) { padding: 12px 16px; }
+.hero :is(a, button, select):focus-visible { outline: 3px solid #315f78; outline-offset: 4px; }
+.header :is(a, button):focus-visible { outline-color: #fff; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 1700px) {
+  .hero { min-height: max(900px, 100svh); }
+  .intro { margin-top: 13svh; }
+}
+
+@media (max-width: 1000px) {
+  .hero { min-height: max(800px, 100svh); padding: 0 20px 20px; }
+  .header { min-height: 80px; padding: 0 8px; }
+  .navigation { gap: 20px; }
+  .navigation :is(button, a) { font-size: 12px; }
+  .navigation .login { min-width: 78px; padding-inline: 16px; }
+  .intro { margin-top: 100px; }
+  .heading { font-size: clamp(44px, 6.2vw, 62px); }
+  .buyMarker { top: 135px; right: 23%; }
+  .sellMarker { top: 55%; }
+  .rentMarker { top: 61%; right: 12%; }
+  .searchPanel { padding: 20px; }
+  .filterGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .searchButton { grid-column: 1 / -1; }
+  .panelTop { margin-bottom: 17px; }
+}
+
+@media (max-width: 760px) {
+  .hero { min-height: max(900px, 100svh); padding: 0 14px 14px; }
+  .background { object-position: 43% center; transform: scale(1.35); transform-origin: center bottom; }
+  .overlay { background: linear-gradient(180deg, #2a526532, #335a6c10 50%, transparent 80%); }
+  .header { min-height: 76px; padding: 0 9px; }
+  .logo { font-size: 23px; }
+  .menuToggle { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #ffffff80; border-radius: 50%; background: #ffffff12; color: white; cursor: pointer; }
+  .menuIcon, .menuIconOpen { position: relative; display: grid; gap: 6px; width: 18px; }
+  .menuIcon span, .menuIconOpen span { width: 18px; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .18s; }
+  .menuIconOpen span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menuIconOpen span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .navigation { position: absolute; top: 72px; right: 22px; left: 22px; z-index: 5; display: none; gap: 3px; border: 1px solid #ffffff90; border-radius: 16px; padding: 16px; background: #f9fcfd; box-shadow: 0 12px 30px #24465426; }
+  .navigationOpen { display: flex; flex-direction: column; align-items: stretch; }
+  .navigation :is(button, a) { padding: 5px 12px; color: #303c3c; font-size: 14px; text-align: left; text-shadow: none; }
+  .navigation :is(button, a):hover { color: #356279; background: #edf2f3; border-radius: 7px; }
+  .navigation .login { border-color: #b7c7cc; text-align: center; margin-top: 5px; }
+  .header .navigation :is(button, a):focus-visible { outline-color: #315f78; }
+  .intro { margin-top: 87px; }
+  .heading { font-size: clamp(35px, 8.6vw, 52px); line-height: 1.13; letter-spacing: -.05em; }
+  .headlineRow { display: inline; }
+  .miniHouse { width: 1em; }
+  .subtitle { max-width: 300px; margin-top: 18px; font-size: 12px; line-height: 1.7; }
+  .desktopBreak { display: none; }
+  .buyMarker { top: 122px; right: 18%; font-size: 10px; }
+  .sellMarker { top: 47%; left: 16%; font-size: 10px; }
+  .rentMarker { top: 55%; right: 13%; font-size: 10px; }
+  .searchPanel { margin-top: auto; border-radius: 16px; padding: 17px; }
+  .panelTop { gap: 12px; margin-bottom: 20px; }
+  .purposeSwitch { width: 156px; }
+  .purposeOption span { min-height: 37px; }
+  .avatars img { width: 24px; height: 24px; }
+  .reviews p { font-size: 9px; white-space: nowrap; }
+  .filterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .filter > label { margin-bottom: 7px; font-size: 12px; }
+  .selectWrap select { min-height: 48px; padding-left: 11px; padding-right: 26px; font-size: 11px; }
+  .selectWrap .priceSelect { padding-left: 25px; }
+  .currency { left: 10px; }
+  .chevron { right: 9px; }
+  .searchButton { min-height: 49px; margin-top: 2px; }
+  .searchNotice { right: 0; max-width: 100%; font-size: 11px; }
+}
+
+@media (max-width: 360px) {
+  .hero { min-height: max(1020px, 100svh); }
+  .intro { margin-top: 78px; }
+  .heading { font-size: 34px; }
+  .purposeSwitch { width: 132px; }
+  .searchPanel { padding: 14px; }
+  .filter:nth-child(n + 3) { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero *::before, .hero *::after { transition: none; scroll-behavior: auto; }
+}
