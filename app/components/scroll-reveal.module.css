@@ -1,0 +1,27 @@
+.reveal {
+  margin: 0;
+}
+
+.word {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none !important;
+  }
+
+  .word {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

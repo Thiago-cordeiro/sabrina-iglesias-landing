@@ -1,0 +1,210 @@
+import { developments } from "./developments";
+
+export type Property = {
+  id: string;
+  name: string;
+  image: string;
+  alt: string;
+  description: string;
+  features: string[];
+  city: string;
+  neighborhood: string;
+  type: "Casa" | "Apartamento";
+  bedrooms: number;
+  area: number;
+  parking: number;
+  status: string;
+};
+
+// Catálogo ilustrativo para apresentação. Substituir pelos dados oficiais.
+const specifications = [
+  { city: "São Paulo", neighborhood: "Alto de Pinheiros", type: "Casa", bedrooms: 4, area: 320, parking: 3, status: "Pronto para morar" },
+  { city: "Santos", neighborhood: "Ponta da Praia", type: "Apartamento", bedrooms: 3, area: 180, parking: 2, status: "Lançamento" },
+  { city: "Guarujá", neighborhood: "Praia da Enseada", type: "Casa", bedrooms: 5, area: 450, parking: 4, status: "Pronto para morar" },
+] satisfies Omit<Property, "id" | "name" | "image" | "alt" | "description" | "features">[];
+
+const featuredProperties: Property[] = developments.map((development, index) => ({
+  ...specifications[index],
+  id: development.id,
+  name: development.label,
+  image: development.image,
+  alt: development.alt,
+  description: development.description,
+  features: development.features,
+}));
+
+
+export const propertyCatalog: Property[] = [
+  ...featuredProperties,
+  {
+    id: "jardins-do-cambui",
+    name: "Jardins do Cambuí",
+    image: "/images/about-interior.webp",
+    alt: "Sala de estar clara com mobiliário contemporâneo e ambientes integrados.",
+    description: "Um apartamento pensado para quem quer viver perto de tudo. Ambientes funcionais, iluminação natural e espaços de convivência para aproveitar cada momento.",
+    features: [
+      "Varanda gourmet",
+      "Academia",
+      "Coworking"
+    ],
+    city: "Campinas",
+    neighborhood: "Cambuí",
+    type: "Apartamento",
+    bedrooms: 2,
+    area: 92,
+    parking: 1,
+    status: "Em construção"
+  },
+  {
+    id: "casa-brisa",
+    name: "Casa Brisa",
+    image: "/images/luxury-villa.webp",
+    alt: "Casa contemporânea com fachada clara, amplas janelas e jardim tropical.",
+    description: "Uma casa para desacelerar, com espaço para receber e uma área externa integrada ao dia a dia. Conforto e natureza em uma região tranquila do litoral.",
+    features: [
+      "Jardim privativo",
+      "Espaço gourmet",
+      "Suíte com varanda"
+    ],
+    city: "São Sebastião",
+    neighborhood: "Maresias",
+    type: "Casa",
+    bedrooms: 3,
+    area: 210,
+    parking: 2,
+    status: "Pronto para morar"
+  },
+  {
+    id: "vista-do-itagua",
+    name: "Vista do Itaguá",
+    image: "/images/about-pool.webp",
+    alt: "Área de lazer com piscina e terraço voltado para o horizonte do mar.",
+    description: "Praticidade para morar e tranquilidade para descansar. Um apartamento com lazer completo, perto da orla e dos encontros que fazem parte da vida no litoral.",
+    features: [
+      "Piscina",
+      "Varanda",
+      "Bicicletário"
+    ],
+    city: "Ubatuba",
+    neighborhood: "Itaguá",
+    type: "Apartamento",
+    bedrooms: 2,
+    area: 78,
+    parking: 1,
+    status: "Lançamento"
+  },
+  {
+    id: "studio-alameda",
+    name: "Studio Alameda",
+    image: "/images/about-interior.webp",
+    alt: "Ambiente residencial com tons claros, luz natural e mobiliário de linhas simples.",
+    description: "Um endereço para uma rotina dinâmica, com espaços bem aproveitados e serviços por perto. Ideal para quem valoriza mobilidade e uma casa fácil de cuidar.",
+    features: [
+      "Planta integrada",
+      "Lavanderia compartilhada",
+      "Coworking"
+    ],
+    city: "São Paulo",
+    neighborhood: "Vila Mariana",
+    type: "Apartamento",
+    bedrooms: 1,
+    area: 46,
+    parking: 1,
+    status: "Pronto para morar"
+  },
+  {
+    id: "residencial-orla",
+    name: "Residencial Orla",
+    image: "/images/about-pool.webp",
+    alt: "Terraço de lazer com piscina, revestimentos claros e vista aberta para o mar.",
+    description: "Uma nova perspectiva para o cotidiano, a poucos passos da praia. Ambientes acolhedores e uma área de lazer para aproveitar os dias com mais leveza.",
+    features: [
+      "Piscina na cobertura",
+      "Salão de festas",
+      "Portaria 24 horas"
+    ],
+    city: "Santos",
+    neighborhood: "Gonzaga",
+    type: "Apartamento",
+    bedrooms: 2,
+    area: 86,
+    parking: 1,
+    status: "Em construção"
+  },
+  {
+    id: "solar-das-palmeiras",
+    name: "Solar das Palmeiras",
+    image: "/images/luxury-villa.webp",
+    alt: "Residência de arquitetura contemporânea cercada por palmeiras e jardim.",
+    description: "Espaço para a família crescer e para reunir quem faz parte da sua história. Uma casa com ambientes amplos, área de lazer e integração entre interior e jardim.",
+    features: [
+      "Quatro suítes",
+      "Piscina privativa",
+      "Escritório"
+    ],
+    city: "Campinas",
+    neighborhood: "Taquaral",
+    type: "Casa",
+    bedrooms: 4,
+    area: 285,
+    parking: 3,
+    status: "Pronto para morar"
+  },
+  {
+    id: "mirante-das-asturias",
+    name: "Mirante das Astúrias",
+    image: "/images/about-interior.webp",
+    alt: "Living amplo com decoração em tons naturais e abertura para uma paisagem litorânea.",
+    description: "Conforto para viver o litoral em qualquer estação. Uma planta generosa, espaços integrados e uma varanda para transformar pequenas pausas em bons momentos.",
+    features: [
+      "Varanda panorâmica",
+      "Suíte principal",
+      "Lazer completo"
+    ],
+    city: "Guarujá",
+    neighborhood: "Astúrias",
+    type: "Apartamento",
+    bedrooms: 3,
+    area: 145,
+    parking: 2,
+    status: "Lançamento"
+  },
+  {
+    id: "casa-das-ondas",
+    name: "Casa das Ondas",
+    image: "/images/about-pool.webp",
+    alt: "Área externa de uma casa com piscina de borda infinita e terraço à beira-mar.",
+    description: "Um refúgio para reunir a família e receber com liberdade. A área externa se conecta aos ambientes sociais, com muito espaço para aproveitar a paisagem e os dias de sol.",
+    features: [
+      "Cinco suítes",
+      "Piscina de borda infinita",
+      "Terraço gourmet"
+    ],
+    city: "São Sebastião",
+    neighborhood: "Juquehy",
+    type: "Casa",
+    bedrooms: 5,
+    area: 520,
+    parking: 4,
+    status: "Pronto para morar"
+  },
+  {
+    id: "refugio-do-felix",
+    name: "Refúgio do Félix",
+    image: "/images/luxury-villa.webp",
+    alt: "Casa de linhas contemporâneas com janelas amplas, piscina e vegetação tropical.",
+    description: "Arquitetura aberta para o verde e ambientes pensados para viver sem pressa. Um lugar para descansar, receber amigos e encontrar uma nova conexão com a natureza.",
+    features: [
+      "Jardim arborizado",
+      "Piscina",
+      "Espaço para hóspedes"
+    ],
+    city: "Ubatuba",
+    neighborhood: "Praia do Félix",
+    type: "Casa",
+    bedrooms: 4,
+    area: 260,
+    parking: 2,
+    status: "Em construção"
+  }
+];

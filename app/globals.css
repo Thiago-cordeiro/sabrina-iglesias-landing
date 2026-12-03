@@ -1,20 +1,79 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  background: #fff;
+  color: #20251f;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
   margin: 0;
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+main {
+  max-width: 1640px;
+  margin: 16px auto;
+  padding-inline: 16px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #20251f;
+  border-radius: 8px;
+  padding: 12px 24px;
+  background: #20251f;
+  color: #fff;
+  font-size: .875rem;
+  transition: background .2s, border-color .2s;
+}
+
+.button:hover {
+  border-color: #394c37;
+  background: #394c37;
+}
+
+::selection {
+  background: #dce8cc;
+  color: #20251f;
+}
+
+@media (max-width: 640px) {
+  main {
+    margin-block: 8px;
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }
