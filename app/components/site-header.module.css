@@ -1,0 +1,126 @@
+.header,
+.menuTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: 1640px;
+  height: 88px;
+  min-height: 88px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 4vw, 64px);
+}
+
+.header { color: #20251f; }
+.logo { font-size: 25px; font-weight: 550; letter-spacing: -.06em; line-height: 1; }
+
+.menuButton,
+.closeButton {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #dce2d7;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+
+.menuButton { border: 0; }
+.menuButton:hover { background: #f1f3ef; }
+.overlay { color: #fff; }
+.overlay .menuButton:hover { background: #ffffff1a; }
+.menuButton:focus-visible,
+.closeButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #202b23;
+  color: #fff;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: menuFadeIn 320ms ease-out both;
+}
+.dialog::backdrop { background: #202b23; }
+.dialog[open]::backdrop { animation: menuFadeIn 320ms ease-out both; }
+.dialog[open] .wheel { animation: menuContentIn 480ms cubic-bezier(.22, 1, .36, 1) 60ms both; }
+.dialog[open][data-closing="true"] {
+  pointer-events: none;
+  animation: menuFadeOut 320ms ease-in both;
+}
+.dialog[open][data-closing="true"]::backdrop { animation: menuFadeOut 320ms ease-in both; }
+.dialog[open][data-closing="true"] .wheel { animation: menuContentOut 280ms ease-in both; }
+
+@keyframes menuFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes menuContentIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes menuFadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes menuContentOut {
+  to { opacity: 0; transform: translateY(18px); }
+}
+
+.menuTop { flex-shrink: 0; }
+.closeButton { border-color: #ffffff40; }
+.closeButton:hover { background: #ffffff14; border-color: #ffffff80; }
+
+.wheel {
+  --ow-font-size: clamp(1.7rem, 5.2vw, 4.5rem) !important;
+  --ow-inset: clamp(32px, 12vw, 200px) !important;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1640px;
+  margin-inline: auto;
+}
+
+.instructions {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 1640px;
+  margin: 0 auto;
+  padding: 24px clamp(24px, 4vw, 64px) max(28px, env(safe-area-inset-bottom));
+  color: #c1cbbd;
+  font-size: .875rem;
+  line-height: 1.7;
+}
+
+.instructions span { display: block; color: #9eac99; }
+
+@media (max-height: 480px) {
+  .wheel { --ow-font-size: 1.7rem !important; }
+  .instructions { padding-block: 8px; }
+  .instructions span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog[open]::backdrop,
+  .dialog[open] .wheel { animation: none !important; }
+}

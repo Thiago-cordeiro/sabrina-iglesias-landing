@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import SiteHeader from "../components/site-header";
+import PageTransition from "../components/page-transition";
 import PropertyListing from "../components/property-listing";
 import GradualBlur from "../components/gradual-blur";
 import { propertyCatalog } from "../data/property-catalog";
@@ -13,18 +14,10 @@ export const metadata: Metadata = {
 
 export default function DevelopmentsPage() {
   return (
-    <>
+    <PageTransition>
+      <SiteHeader />
       <main id="inicio" className={styles.page}>
         <a className={styles.skipLink} href="#catalogo">Ir para a busca de imóveis</a>
-        <header className={styles.header}>
-          <Link href="/" className={styles.logo} aria-label="HOFIN — início">HOFIN<span aria-hidden="true">*</span></Link>
-          <nav className={styles.navigation} aria-label="Navegação principal">
-            <Link href="/">Início</Link>
-            <Link href="/#about">Sobre nós</Link>
-            <Link href="/empreendimentos" aria-current="page">Empreendimentos</Link>
-          </nav>
-          <a href="#contato" className={styles.contact}>Fale com a gente</a>
-        </header>
         <PropertyListing properties={propertyCatalog} />
       </main>
       <Footer searchHref="#catalogo" />
@@ -39,6 +32,6 @@ export default function DevelopmentsPage() {
         autoHide
         zIndex={20}
       />
-    </>
+    </PageTransition>
   );
 }

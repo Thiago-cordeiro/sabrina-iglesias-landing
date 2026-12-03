@@ -1,23 +1,6 @@
 .page { max-width: 1640px; margin: 0 auto; padding-inline: 16px; }
-.header { max-width: 1400px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; min-height: 104px; padding: 16px 8px; }
-.logo { font-size: 28px; font-weight: 550; letter-spacing: -.07em; }
-.logo span { margin-left: 2px; color: #6d805b; }
-.navigation { display: flex; align-items: center; gap: 32px; }
-.navigation a { display: flex; align-items: center; min-height: 44px; color: #687061; font-size: .875rem; }
-.navigation a[aria-current] { color: #20251f; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
-.navigation a:hover { color: #20251f; }
-.contact { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #dce2d7; border-radius: 8px; padding: 12px 18px; font-size: .875rem; transition: background .2s; }
-.contact:hover { background: #f1f3ef; }
 .skipLink { position: absolute; z-index: 10; top: 8px; left: 16px; transform: translateY(-150%); border-radius: 8px; padding: 14px 20px; background: #20251f; color: white; }
 .skipLink:focus { transform: translateY(0); }
-@media (max-width: 900px) {
-  .navigation { gap: 20px; }
-}
 @media (max-width: 640px) {
   .page { padding-inline: 8px; }
-  .header { flex-wrap: wrap; gap: 4px 16px; min-height: 116px; padding: 18px 2px 12px; }
-  .logo { font-size: 26px; }
-  .contact { min-height: 40px; padding: 10px 12px; font-size: .8125rem; }
-  .navigation { order: 3; width: 100%; justify-content: space-between; gap: 12px; }
-  .navigation a { font-size: .8125rem; }
 }

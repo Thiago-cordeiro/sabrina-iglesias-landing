@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import SiteHeader from "../components/site-header";
 import styles from "./hero.module.css";
 
 export default function Hero() {
@@ -13,17 +13,7 @@ export default function Hero() {
         preload
         className={styles.background}
       />
-      <header className={styles.header}>
-        <a href="#inicio" className={styles.logo} aria-label="HOFIN — início">
-          HOFIN<span aria-hidden="true">*</span>
-        </a>
-        <nav className={styles.navigation} aria-label="Navegação principal">
-          <a href="#inicio">Início</a>
-          <a href="#about">Sobre nós</a>
-          <Link href="/empreendimentos">Empreendimentos</Link>
-        </nav>
-        <a href="#about" className={styles.headerLink}>Conheça a HOFIN</a>
-      </header>
+      <SiteHeader appearance="overlay" />
       <div className={styles.intro}>
         <h1 id="hero-heading">
           Seu próximo capítulo<br />começa em casa.
