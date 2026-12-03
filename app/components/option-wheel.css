@@ -45,6 +45,6 @@
   font-weight: 500;
 }
 
-.option-wheel:focus-visible { outline: 1px solid #dce8cc80; outline-offset: -8px; border-radius: 16px; }
+.option-wheel:focus-visible { outline: 1px solid #dbeafe80; outline-offset: -8px; border-radius: 16px; }
 .option-wheel__item { border: 0; padding: 0; background: none; font-family: inherit; text-align: left; opacity: 0; }
 

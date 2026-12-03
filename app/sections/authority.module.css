@@ -1,5 +1,5 @@
 .section {
-  --authority-background: #030914;
+  --authority-background: var(--color-dark);
 
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

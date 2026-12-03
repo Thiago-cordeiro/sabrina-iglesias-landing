@@ -1,7 +1,21 @@
 :root {
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-focus: #60a5fa;
+  --color-ink: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-subtle: #64748b;
+  --color-border: #dbe5f1;
+  --color-surface: #eff6ff;
+  --color-accent-soft: #dbeafe;
+  --color-dark: #030914;
+  --color-menu: #0f2342;
+  --color-on-dark-muted: #cbdcf1;
+  --color-on-dark-subtle: #a8bfdd;
+
   color-scheme: light;
   background: #fff;
-  color: #20251f;
+  color: var(--color-ink);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -77,23 +91,23 @@ a:focus-visible {
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #20251f;
+  border: 1px solid var(--color-brand);
   border-radius: 8px;
   padding: 12px 24px;
-  background: #20251f;
+  background: var(--color-brand);
   color: #fff;
   font-size: .875rem;
   transition: background .2s, border-color .2s;
 }
 
 .button:hover {
-  border-color: #394c37;
-  background: #394c37;
+  border-color: var(--color-brand-hover);
+  background: var(--color-brand-hover);
 }
 
 ::selection {
-  background: #dce8cc;
-  color: #20251f;
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
 }
 
 @media (max-width: 640px) {

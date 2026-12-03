@@ -14,7 +14,7 @@
   min-height: 0;
   overflow: hidden;
   border-radius: 16px;
-  background: #20251f;
+  background: var(--color-ink);
   color: #fff;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .overlay {
-  background: linear-gradient(180deg, #17251e25 0%, transparent 25%, #14221b60 50%, #101b16f2 100%);
+  background: linear-gradient(180deg, #0f234225 0%, transparent 25%, #102b4b60 50%, #0b1730f2 100%);
 }
 
 .select {
@@ -70,7 +70,7 @@
 }
 
 .select:focus-visible {
-  outline: 3px solid #e0ecda;
+  outline: 3px solid var(--color-accent-soft);
   outline-offset: -7px;
 }
 
@@ -82,7 +82,7 @@
   border: 1px solid #ffffff50;
   border-radius: 100px;
   padding: 8px 14px;
-  background: #17251e70;
+  background: #0f234270;
   color: #fff;
   font-size: .875rem;
   line-height: 1.4;
@@ -121,7 +121,7 @@
 
 .details p {
   margin: 16px 0 20px;
-  color: #f0f3ed;
+  color: #eff6ff;
   font-size: 1rem;
   line-height: 1.65;
 }

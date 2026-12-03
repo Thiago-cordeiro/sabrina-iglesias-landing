@@ -114,7 +114,7 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
           <OptionWheel
             items={labels}
             defaultSelected={pathname === "/empreendimentos" ? 2 : 0}
-            textColor="#a6b09f"
+            textColor="var(--color-on-dark-subtle)"
             activeColor="#ffffff"
             fontSize={3}
             spacing={1.5}
