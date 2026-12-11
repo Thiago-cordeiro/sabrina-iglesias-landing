@@ -1,7 +1,18 @@
-import AccordionGallery from "../components/accordion-gallery";
 import Link from "next/link";
-import { developments } from "../data/developments";
+import { propertyCatalog } from "../data/property-catalog";
+import DevelopmentsGallery from "./developments-gallery";
 import styles from "./developments.module.css";
+
+const tileHeights = [900, 750, 600, 930, 780, 630];
+const items = propertyCatalog.slice(0, tileHeights.length).map((property, index) => ({
+  id: property.id,
+  img: property.image,
+  width: 600,
+  height: tileHeights[index] ?? 600,
+  title: property.name,
+  description: `${property.city} · ${property.bedrooms} quartos · ${property.area} m²`,
+  alt: property.alt,
+}));
 
 export default function Developments() {
   return (
@@ -10,19 +21,12 @@ export default function Developments() {
       className={styles.section}
       aria-labelledby="developments-heading"
     >
-      <div className={styles.heading}>
-        <div>
-          <p className={styles.eyebrow}>Empreendimentos em destaque</p>
-          <h2 id="developments-heading">
-            Lugares especiais.<br />Novas possibilidades.
-          </h2>
-        </div>
-        <Link href="/empreendimentos" className="button">Ver todos os empreendimentos</Link>
-      </div>
-      <AccordionGallery items={developments} defaultIndex={0} />
+      <h2 id="developments-heading" className={styles.heading}>
+        Lugares especiais.<br />Novas possibilidades.
+      </h2>
+      <DevelopmentsGallery items={items} />
       <div className={styles.footer}>
-        <p>Selecione um empreendimento para explorar.</p>
-        <p>Projetos e imagens ilustrativos.</p>
+        <Link href="/empreendimentos" className="button">Ver mais</Link>
       </div>
     </section>
   );

@@ -23,7 +23,7 @@ const specifications = [
   { city: "Guarujá", neighborhood: "Praia da Enseada", type: "Casa", bedrooms: 5, area: 450, parking: 4, status: "Pronto para morar" },
 ] satisfies Omit<Property, "id" | "name" | "image" | "alt" | "description" | "features">[];
 
-const featuredProperties: Property[] = developments.map((development, index) => ({
+export const featuredProperties: Property[] = developments.map((development, index) => ({
   ...specifications[index],
   id: development.id,
   name: development.label,

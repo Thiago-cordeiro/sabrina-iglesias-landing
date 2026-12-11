@@ -1,4 +1,5 @@
-type IconName = "search" | "location" | "bed" | "area" | "car" | "filter" | "close";
+type IconName = "search" | "location" | "bed" | "area" | "car" | "filter" | "close"
+  | "chevron-left" | "chevron-right" | "arrow-up-right";
 
 export default function PropertyIcon({ name }: { name: IconName }) {
   return (
@@ -10,6 +11,9 @@ export default function PropertyIcon({ name }: { name: IconName }) {
       {name === "car" && <><path d="m5 8 2-4h10l2 4M3 17v3h3v-3m12 0v3h3v-3M3 17V9l2-1h14l2 1v8ZM7 12h1m8 0h1" /></>}
       {name === "filter" && <><path d="M3 6h18M3 12h18M3 18h18" /><circle cx="8" cy="6" r="2" fill="white" /><circle cx="16" cy="12" r="2" fill="white" /><circle cx="10" cy="18" r="2" fill="white" /></>}
       {name === "close" && <path d="m6 6 12 12M6 18 18 6" />}
+      {name === "chevron-left" && <path d="m15 18-6-6 6-6" />}
+      {name === "chevron-right" && <path d="m9 6 6 6-6 6" />}
+      {name === "arrow-up-right" && <path d="M6 18 18 6M8 6h10v10" />}
     </svg>
   );
 }
