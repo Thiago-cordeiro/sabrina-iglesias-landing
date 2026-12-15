@@ -48,7 +48,8 @@
   margin: 0;
   border: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--color-menu);
   color: #fff;
 }
@@ -60,13 +61,13 @@
 }
 .dialog::backdrop { background: var(--color-menu); }
 .dialog[open]::backdrop { animation: menuFadeIn 320ms ease-out both; }
-.dialog[open] .wheel { animation: menuContentIn 480ms cubic-bezier(.22, 1, .36, 1) 60ms both; }
+.dialog[open] .sidebar { animation: menuContentIn 480ms cubic-bezier(.22, 1, .36, 1) 60ms both; }
 .dialog[open][data-closing="true"] {
   pointer-events: none;
   animation: menuFadeOut 320ms ease-in both;
 }
 .dialog[open][data-closing="true"]::backdrop { animation: menuFadeOut 320ms ease-in both; }
-.dialog[open][data-closing="true"] .wheel { animation: menuContentOut 280ms ease-in both; }
+.dialog[open][data-closing="true"] .sidebar { animation: menuContentOut 280ms ease-in both; }
 
 @keyframes menuFadeIn {
   from { opacity: 0; }
@@ -90,14 +91,16 @@
 .closeButton { border-color: #ffffff40; }
 .closeButton:hover { background: #ffffff14; border-color: #ffffff80; }
 
-.wheel {
-  --ow-font-size: clamp(1.7rem, 5.2vw, 4.5rem) !important;
-  --ow-inset: clamp(32px, 12vw, 200px) !important;
-  flex: 1;
-  min-height: 0;
+.sidebar {
+  --font-size: clamp(1.25rem, 5.2vw, 4.5rem) !important;
+  flex: 1 0 auto;
+  align-items: center;
   width: 100%;
   max-width: 1640px;
   margin-inline: auto;
+  padding: 40px clamp(24px, 8vw, 132px);
+  padding-right: max(44px, 8vw);
+  font-weight: 300;
 }
 
 .instructions {
@@ -114,13 +117,29 @@
 .instructions span { display: block; color: var(--color-on-dark-subtle); }
 
 @media (max-height: 480px) {
-  .wheel { --ow-font-size: 1.7rem !important; }
+  .sidebar {
+    --font-size: 1.5rem !important;
+    --item-gap: 8px !important;
+    padding-block: 16px;
+  }
   .instructions { padding-block: 8px; }
   .instructions span { display: none; }
+}
+
+@media (max-width: 640px) {
+  .sidebar {
+    --font-size: clamp(1.25rem, 6vw, 2.25rem) !important;
+    --marker-length: 24px !important;
+    --marker-gap: 16px !important;
+    --item-gap: 20px !important;
+    --max-shift: 0px !important;
+    padding-block: 24px;
+    padding-inline: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dialog[open],
   .dialog[open]::backdrop,
-  .dialog[open] .wheel { animation: none !important; }
+  .dialog[open] .sidebar { animation: none !important; }
 }

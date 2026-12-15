@@ -1,0 +1,93 @@
+.line-sidebar {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.line-sidebar__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--item-gap);
+  width: 100%;
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+}
+
+.line-sidebar__item { position: relative; }
+
+.line-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 10px;
+  font-size: var(--font-size);
+  line-height: 1.2;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.line-sidebar--markers .line-sidebar__link {
+  padding-left: calc(var(--marker-length) + var(--marker-gap));
+}
+
+.line-sidebar__link:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* A single animated value keeps the color, label and markers in step. */
+.line-sidebar__label {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  color: color-mix(in srgb, var(--accent-color) calc(var(--effect, 0) * 100%), var(--text-color));
+  transform: translateX(calc(var(--effect, 0) * var(--max-shift)));
+}
+
+.line-sidebar__index {
+  flex-shrink: 0;
+  margin-right: .6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(.7rem, .4em, 1rem);
+  opacity: calc(.55 + var(--effect, 0) * .45);
+}
+
+.line-sidebar__text { overflow-wrap: anywhere; }
+
+.line-sidebar__marker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--marker-length);
+  height: 1px;
+  background: color-mix(in srgb, var(--accent-color) calc(var(--effect, 0) * 100%), var(--marker-color));
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(calc(.7 + var(--effect, 0) * .5));
+}
+
+.line-sidebar--markers .line-sidebar__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--item-gap) / 2);
+  left: 0;
+  width: calc(var(--marker-length) * var(--tick-scale));
+  height: 1px;
+  background: var(--marker-color);
+  opacity: .5;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.line-sidebar--markers.line-sidebar--scale-tick .line-sidebar__item:not(:last-child)::after {
+  transform-origin: left center;
+  transform: translateY(-50%) scaleX(calc(.7 + var(--effect, 0) * .6));
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .line-sidebar__label { transform: none; }
+}

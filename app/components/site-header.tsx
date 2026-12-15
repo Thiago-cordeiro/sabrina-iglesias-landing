@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import OptionWheel from "./option-wheel";
+import LineSidebar from "./line-sidebar";
 import styles from "./site-header.module.css";
 
 const destinations = [
@@ -13,6 +13,7 @@ const destinations = [
   { label: "Contato", href: "#contato" },
 ];
 const labels = destinations.map(({ label }) => label);
+const hrefs = destinations.map(({ href }) => href);
 
 export default function SiteHeader({ appearance = "default" }: { appearance?: "default" | "overlay" }) {
   const pathname = usePathname();
@@ -27,16 +28,18 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
     if (!open) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const trigger = triggerRef.current;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
-    dialog.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+    const activeLink = dialog.querySelector<HTMLElement>('nav a[aria-current]') ?? dialog.querySelector<HTMLElement>('nav a');
+    activeLink?.focus({ preventScroll: true });
 
     return () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
-      triggerRef.current?.focus({ preventScroll: true });
+      trigger?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -111,27 +114,25 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
           </button>
         </div>
         {open && (
-          <OptionWheel
+          <LineSidebar
             items={labels}
-            defaultSelected={pathname === "/empreendimentos" ? 2 : 0}
+            hrefs={hrefs}
+            defaultActive={pathname === "/empreendimentos" ? 2 : 0}
             textColor="var(--color-on-dark-subtle)"
-            activeColor="#ffffff"
+            accentColor="#ffffff"
+            markerColor="var(--color-on-dark-subtle)"
             fontSize={3}
-            spacing={1.5}
-            curve={1}
-            tilt={6}
-            blur={2}
-            fade={0.25}
-            smoothing={200}
-            inset={80}
-            className={styles.wheel}
-            describedBy="menu-instructions"
-            onActivate={navigate}
+            markerLength={48}
+            markerGap={24}
+            maxShift={20}
+            itemGap={24}
+            className={styles.sidebar}
+            onItemClick={navigate}
           />
         )}
         <p id="menu-instructions" className={styles.instructions}>
-          Role ou arraste para explorar. Clique para acessar.
-          <span>Use as setas e Enter no teclado. Esc para fechar.</span>
+          Escolha uma opção para explorar.
+          <span>Toque ou clique para acessar. Esc para fechar.</span>
         </p>
       </dialog>
     </>
