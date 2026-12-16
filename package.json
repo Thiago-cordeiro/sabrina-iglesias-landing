@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:auth": "node --test tests/auth.test.mjs",
-    "test:auth:http": "node --test tests/auth-http.test.mjs",
+    "test:auth": "node --test tests/unit/auth.test.mjs tests/integration/auth.test.mjs",
+    "test:auth:http": "node --test tests/e2e/auth-http.test.mjs",
     "admin:create": "node scripts/admin.mjs create",
     "admin:reset-password": "node scripts/admin.mjs reset-password"
   },

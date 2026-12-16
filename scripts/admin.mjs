@@ -1,9 +1,9 @@
 import { emitKeypressEvents } from "node:readline";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { createDatabaseClient } from "../app/src/lib/database.mjs";
-import { hashPassword, isValidEmail, isValidPassword, normalizeEmail } from "../app/src/lib/auth/password.mjs";
-import { createUserStore, isAdminEmail } from "../app/src/lib/auth/users.mjs";
+import { createDatabaseClient } from "../src/lib/database.mjs";
+import { createUserStore, isAdminEmail } from "../src/modules/auth/auth.repository.mjs";
+import { hashPassword, isValidEmail, isValidPassword, normalizeEmail } from "../src/modules/auth/password.mjs";
 import { loadEnvironment } from "./environment.mjs";
 
 function readPassword(prompt) {

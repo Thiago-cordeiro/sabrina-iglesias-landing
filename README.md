@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HOFIN
 
-## Getting Started
+Site institucional com catálogo de empreendimentos e painel administrativo.
 
-First, run the development server:
+## Desenvolvimento
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [localhost:3000](http://localhost:3000) para ver o site. Para usar o painel, preencha as variáveis de `.env.example` em `.env.local` e configure o Turso com a tabela `usuarios` usada pelo projeto.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estrutura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+public/                        Imagens e arquivos estáticos
+src/
+├── app/
+│   ├── (public)/              Páginas / e /empreendimentos
+│   └── admin/                 Painel, incluindo (auth)/login
+├── components/
+│   ├── layout/                Cabeçalho, navegação, rodapé e transições
+│   └── ui/                    Componentes de interface reutilizáveis
+├── config/                    Contatos e navegação do site
+├── lib/                       Conexão com o banco
+├── modules/
+│   ├── auth/                  Login, ações e acesso aos usuários
+│   ├── landing/               Seções e conteúdo da página inicial
+│   └── properties/            Catálogo, tipos e componentes de imóveis
+├── styles/                    Estilos compartilhados pelo login e painel
+└── proxy.ts                   Controle de acesso administrativo
+scripts/                       Comandos de manutenção de administradores
+tests/
+├── unit/                      Senhas e limite de tentativas
+├── integration/               Autenticação com libSQL em memória
+├── e2e/                       Páginas e fluxo de acesso via HTTP
+└── fixtures/                  Esquema SQL usado pelos testes
+```
 
-## Learn More
+O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos e o formulário do painel funciona em modo de demonstração.
 
-To learn more about Next.js, take a look at the following resources:
+## Comandos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run build` gera o build de produção.
+- `npm run lint` verifica o código com ESLint.
+- `npm run test:auth` roda os testes unitários e de integração.
+- `npm run test:auth:http` sobe um servidor local isolado e testa o fluxo de acesso.
+- `npm run admin:create -- email@exemplo.com` cria uma conta administrativa.
+- `npm run admin:reset-password -- email@exemplo.com` redefine a senha de uma conta administrativa.
