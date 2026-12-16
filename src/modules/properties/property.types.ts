@@ -13,13 +13,3 @@ export type Property = {
   parking: number;
   status: string;
 };
-
-export type Development = {
-  id: string;
-  image: string;
-  alt: string;
-  label: string;
-  category: string;
-  description: string;
-  features: string[];
-};

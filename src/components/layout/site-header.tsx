@@ -14,8 +14,10 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
   const pathname = usePathname();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const menuTitleRef = useRef<HTMLSpanElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pendingHrefRef = useRef<string | null>(null);
+  const openedWithPointerRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
 
@@ -28,8 +30,10 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
-    const activeLink = dialog.querySelector<HTMLElement>('nav a[aria-current]') ?? dialog.querySelector<HTMLElement>('nav a');
-    activeLink?.focus({ preventScroll: true });
+    const initialFocus = openedWithPointerRef.current
+      ? menuTitleRef.current
+      : dialog.querySelector<HTMLElement>('nav a[aria-current]') ?? dialog.querySelector<HTMLElement>('nav a');
+    initialFocus?.focus({ preventScroll: true });
 
     return () => {
       dialog.close();
@@ -80,7 +84,10 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls="site-menu"
-          onClick={() => setOpen(true)}
+          onClick={(event) => {
+            openedWithPointerRef.current = event.detail > 0;
+            setOpen(true);
+          }}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M16 5H3" /><path d="M11 12H3" /><path d="M16 19H3" /><path d="M21 12h-6" />
@@ -103,7 +110,7 @@ export default function SiteHeader({ appearance = "default" }: { appearance?: "d
         }}
       >
         <div className={styles.menuTop}>
-          <span className={styles.logo}>HOFIN</span>
+          <span ref={menuTitleRef} className={`${styles.logo} ${styles.menuTitle}`} tabIndex={-1}>HOFIN</span>
           <button type="button" className={styles.closeButton} aria-label="Fechar menu" disabled={closing} onClick={() => closeMenu()}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>

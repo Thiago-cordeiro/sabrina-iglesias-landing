@@ -6,8 +6,6 @@ Generation prompt:
 
 > Use case: photorealistic-natural. Asset type: background photograph for an upscale real estate website hero, wide landscape 3:2. Create an editorial architectural photograph of a stunning contemporary luxury villa with white limestone and pale concrete rectangular flat roofs, floor-to-ceiling black framed glazing, luxurious warm natural wood interiors, seen from a low front three-quarter angle. Composition essential: clear uninterrupted soft powder-blue sky occupies the upper 56 percent of the frame with no clouds, the villa starts at 56 percent down the image and stretches across the entire bottom half, roof left side slightly higher, green tropical palm fronds crop into the left edge, small infinity pool foreground. Building must be fully in lower half leaving generous blank blue sky for website heading overlay. Soft sunlit afternoon, muted blue and warm ivory palette, premium architectural magazine photography, realistic textures, calm aspirational mood. No text, lettering, logos, people, graphic UI or watermark.
 
-`dream-house.svg` is an original decorative vector illustration.
-
 The three decorative portrait images are sourced from Unsplash. The review text reproduces the supplied visual reference; it is demo content and should be replaced with verified business reviews before launch.
 
 - `avatar-1.jpg`: https://images.unsplash.com/photo-1494790108377-be9c29b29330

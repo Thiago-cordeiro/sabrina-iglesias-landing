@@ -1,26 +1,52 @@
 import type { Property } from "../property.types";
-import { developments } from "./developments";
 
 // Catálogo ilustrativo para apresentação. Substituir pelos dados oficiais.
-const specifications = [
-  { city: "São Paulo", neighborhood: "Alto de Pinheiros", type: "Casa", bedrooms: 4, area: 320, parking: 3, status: "Pronto para morar" },
-  { city: "Santos", neighborhood: "Ponta da Praia", type: "Apartamento", bedrooms: 3, area: 180, parking: 2, status: "Lançamento" },
-  { city: "Guarujá", neighborhood: "Praia da Enseada", type: "Casa", bedrooms: 5, area: 450, parking: 4, status: "Pronto para morar" },
-] satisfies Omit<Property, "id" | "name" | "image" | "alt" | "description" | "features">[];
-
-export const featuredProperties: Property[] = developments.map((development, index) => ({
-  ...specifications[index],
-  id: development.id,
-  name: development.label,
-  image: development.image,
-  alt: development.alt,
-  description: development.description,
-  features: development.features,
-}));
-
-
 export const propertyCatalog: Property[] = [
-  ...featuredProperties,
+  {
+    id: "villa-horizonte",
+    name: "Villa Horizonte",
+    image: "/images/luxury-villa.webp",
+    alt: "Villa contemporânea com jardim tropical, piscina e grandes janelas de vidro.",
+    description: "Arquitetura que impressiona. Espaços que acolhem. Um novo jeito de viver, com a natureza sempre por perto.",
+    features: ["Jardim privativo", "Piscina", "Ambientes integrados"],
+    city: "São Paulo",
+    neighborhood: "Alto de Pinheiros",
+    type: "Casa",
+    bedrooms: 4,
+    area: 320,
+    parking: 3,
+    status: "Pronto para morar"
+  },
+  {
+    id: "residencial-essencia",
+    name: "Residencial Essência",
+    image: "/images/about-interior.webp",
+    alt: "Living amplo com tons naturais, escada escultural e vista para o mar.",
+    description: "Luz natural, linhas leves e espaço para desacelerar. Cada detalhe pensado para transformar o cotidiano.",
+    features: ["Living amplo", "Luz natural", "Vista para o mar"],
+    city: "Santos",
+    neighborhood: "Ponta da Praia",
+    type: "Apartamento",
+    bedrooms: 3,
+    area: 180,
+    parking: 2,
+    status: "Lançamento"
+  },
+  {
+    id: "reserva-do-mar",
+    name: "Reserva do Mar",
+    image: "/images/about-pool.webp",
+    alt: "Piscina de borda infinita em um terraço claro de frente para o oceano.",
+    description: "O horizonte como parte da casa. Um refúgio onde o azul do mar encontra o conforto de estar no seu lugar.",
+    features: ["Borda infinita", "Terraço", "Integração com a natureza"],
+    city: "Guarujá",
+    neighborhood: "Praia da Enseada",
+    type: "Casa",
+    bedrooms: 5,
+    area: 450,
+    parking: 4,
+    status: "Pronto para morar"
+  },
   {
     id: "jardins-do-cambui",
     name: "Jardins do Cambuí",
