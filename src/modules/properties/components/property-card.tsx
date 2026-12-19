@@ -6,9 +6,13 @@ import type { Property } from "../property.types";
 import PropertyIcon from "./property-icon";
 import styles from "./property-card.module.css";
 
+const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
 export default function PropertyCard({ property }: { property: Property }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const price = property.price == null ? "Sob consulta" : currencyFormatter.format(property.price);
+  const priceLabel = property.price != null && property.priceIsIllustrative ? "Valor ilustrativo" : "Valor do imóvel";
 
   return (
     <article className={styles.card}>
@@ -20,6 +24,7 @@ export default function PropertyCard({ property }: { property: Property }) {
         <p className={styles.type}>{property.type}</p>
         <h3><button onClick={() => dialogRef.current?.showModal()} aria-haspopup="dialog">{property.name}</button></h3>
         <p className={styles.location}><PropertyIcon name="location" />{property.neighborhood}, {property.city}</p>
+        <p className={styles.price}><span>{priceLabel}</span>{price}</p>
         <ul className={styles.facts} aria-label="Características do imóvel">
           <li><PropertyIcon name="bed" />{property.bedrooms} quartos</li>
           <li><PropertyIcon name="area" />{property.area} m²</li>
@@ -34,6 +39,7 @@ export default function PropertyCard({ property }: { property: Property }) {
             <p className={styles.type}>{property.type} · {property.status}</p>
             <h2 id={titleId}>{property.name}</h2>
             <p className={styles.location}><PropertyIcon name="location" />{property.neighborhood}, {property.city}</p>
+            <p className={styles.price}><span>{priceLabel}</span>{price}</p>
             <p className={styles.description}>{property.description}</p>
             <ul className={styles.facts}>
               <li><PropertyIcon name="bed" />{property.bedrooms} quartos</li>

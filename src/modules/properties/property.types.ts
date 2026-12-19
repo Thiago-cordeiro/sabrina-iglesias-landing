@@ -11,5 +11,7 @@ export type Property = {
   bedrooms: number;
   area: number;
   parking: number;
+  price?: number;
+  priceIsIllustrative?: boolean;
   status: string;
 };

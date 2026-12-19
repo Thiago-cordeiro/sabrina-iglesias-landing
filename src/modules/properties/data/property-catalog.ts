@@ -15,6 +15,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 4,
     area: 320,
     parking: 3,
+    price: 3850000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -30,6 +32,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 3,
     area: 180,
     parking: 2,
+    price: 1890000,
+    priceIsIllustrative: true,
     status: "Lançamento"
   },
   {
@@ -45,6 +49,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 5,
     area: 450,
     parking: 4,
+    price: 5200000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -64,6 +70,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 2,
     area: 92,
     parking: 1,
+    price: 890000,
+    priceIsIllustrative: true,
     status: "Em construção"
   },
   {
@@ -83,6 +91,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 3,
     area: 210,
     parking: 2,
+    price: 2450000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -102,6 +112,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 2,
     area: 78,
     parking: 1,
+    price: 690000,
+    priceIsIllustrative: true,
     status: "Lançamento"
   },
   {
@@ -121,6 +133,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 1,
     area: 46,
     parking: 1,
+    price: 540000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -140,6 +154,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 2,
     area: 86,
     parking: 1,
+    price: 850000,
+    priceIsIllustrative: true,
     status: "Em construção"
   },
   {
@@ -159,6 +175,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 4,
     area: 285,
     parking: 3,
+    price: 2800000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -178,6 +196,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 3,
     area: 145,
     parking: 2,
+    price: 1650000,
+    priceIsIllustrative: true,
     status: "Lançamento"
   },
   {
@@ -197,6 +217,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 5,
     area: 520,
     parking: 4,
+    price: 7500000,
+    priceIsIllustrative: true,
     status: "Pronto para morar"
   },
   {
@@ -216,6 +238,8 @@ export const propertyCatalog: Property[] = [
     bedrooms: 4,
     area: 260,
     parking: 2,
+    price: 3100000,
+    priceIsIllustrative: true,
     status: "Em construção"
   }
 ];
