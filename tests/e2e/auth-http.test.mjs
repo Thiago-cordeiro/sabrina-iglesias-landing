@@ -116,6 +116,9 @@ test("HTTP login, protected property creation, forged cookies, CSRF and logout",
     assert.ok(html.includes("Um novo endereço."));
     assert.ok(html.includes("Sair do painel"));
     assert.ok(html.includes("Sobrado de teste"));
+    const cepInput = html.match(/<input\b[^>]*\bid="cep"[^>]*>/)?.[0];
+    assert.ok(cepInput);
+    assert.ok(!cepInput.includes('name="cep"'));
 
     const property = {
       tipo_id: "1", nome: "Casa'); DROP TABLE imoveis; --", descricao: "Descrição de teste",

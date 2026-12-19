@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ComponentPropsWithoutRef } from "react";
 import styles from "@/styles/admin.module.css";
 import type { PropertyType } from "../property.types";
+import { lookupCep, type PropertyAddress } from "../cep.service";
 import PropertyIcon from "./property-icon";
 
 const amenities = [
@@ -12,6 +13,8 @@ const amenities = [
   { name: "tem_parquinho", label: "Parquinho" },
   { name: "permite_animais", label: "Permite animais" },
 ];
+
+const emptyAddress: PropertyAddress = { cidade: "", bairro: "", rua: "" };
 
 function PropertyInput({ label, name, ...props }: ComponentPropsWithoutRef<"input"> & { label: string; name: string }) {
   return (
@@ -26,14 +29,80 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
   const [preview, setPreview] = useState<FormData | null>(null);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string } | null>(null);
+  const [cep, setCep] = useState("");
+  const [address, setAddress] = useState(emptyAddress);
+  const [searchingCep, setSearchingCep] = useState(false);
+  const [cepFeedback, setCepFeedback] = useState<{ error: boolean; message: string } | null>(null);
+  const cepRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    cepRequest.current?.abort();
+    cepRequest.current = null;
+  }, []);
 
   const value = (name: string) => String(preview?.get(name) ?? "");
   const propertyType = types.find((type) => String(type.id) === value("tipo_id"));
   const selectedAmenities = amenities.filter(({ name }) => preview?.has(name));
   const active = preview === null || preview.has("ativo");
 
+  function cancelCepLookup() {
+    cepRequest.current?.abort();
+    cepRequest.current = null;
+    setSearchingCep(false);
+  }
+
+  async function handleCepChange(input: string) {
+    const digits = input.replace(/\D/g, "").slice(0, 8);
+    setCep(digits.replace(/^(\d{5})(\d)/, "$1-$2"));
+    cancelCepLookup();
+    setCepFeedback(null);
+    if (digits.length !== 8) return;
+
+    const controller = new AbortController();
+    cepRequest.current = controller;
+    setSearchingCep(true);
+
+    try {
+      const result = await lookupCep(digits, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!result) {
+        setCepFeedback({ error: true, message: "CEP não encontrado. Confira os dígitos ou preencha o endereço manualmente." });
+        return;
+      }
+      setAddress(result);
+      setCepFeedback({ error: false, message: "CEP encontrado. Confira o endereço e complete os campos faltantes." });
+    } catch {
+      if (!controller.signal.aborted) {
+        setCepFeedback({ error: true, message: "Não foi possível consultar o CEP. Você pode informar o endereço manualmente." });
+      }
+    } finally {
+      if (cepRequest.current === controller) {
+        cepRequest.current = null;
+        setSearchingCep(false);
+      }
+    }
+  }
+
+  function updateAddress(field: keyof PropertyAddress, value: string) {
+    if (cepRequest.current) {
+      cancelCepLookup();
+      setCepFeedback(null);
+    }
+    setAddress((current) => ({ ...current, [field]: value }));
+  }
+
+  function resetForm() {
+    cancelCepLookup();
+    setCep("");
+    setAddress(emptyAddress);
+    setCepFeedback(null);
+    setPreview(null);
+    setFeedback(null);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending || searchingCep) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setFeedback(null);
@@ -65,7 +134,7 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
         setPreview(new FormData(event.currentTarget));
         setFeedback(null);
       }}
-      onReset={() => { setPreview(null); setFeedback(null); }}
+      onReset={resetForm}
       aria-busy={pending}
     >
       <fieldset className={styles.formColumn} disabled={pending}>
@@ -100,12 +169,34 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
             <div><h2 id="location-title">Localização e detalhes</h2><p>O endereço e os espaços que fazem a diferença.</p></div>
           </div>
           <div className={styles.fields}>
-            <div className={styles.twoColumns}>
-              <PropertyInput label="Cidade" name="cidade" required maxLength={100} placeholder="Ex.: São Paulo" />
-              <PropertyInput label="Bairro" name="bairro" required maxLength={100} placeholder="Ex.: Vila Mariana" />
+            <div className={styles.field}>
+              <label htmlFor="cep">CEP</label>
+              <input
+                id="cep"
+                type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={9}
+                placeholder="00000-000"
+                value={cep}
+                onChange={(event) => void handleCepChange(event.target.value)}
+                onBlur={() => {
+                  if (cep && cep.length < 9) {
+                    setCepFeedback({ error: true, message: "Informe os 8 dígitos do CEP ou preencha o endereço manualmente." });
+                  }
+                }}
+                aria-describedby="cep-feedback"
+              />
+              <span id="cep-feedback" role="status" className={cepFeedback?.error ? styles.fieldError : styles.fieldHint}>
+                {searchingCep ? "Buscando endereço…" : cepFeedback?.message ?? "Digite o CEP para preencher o endereço automaticamente."}
+              </span>
             </div>
             <div className={styles.twoColumns}>
-              <PropertyInput label="Rua" name="rua" maxLength={150} placeholder="Ex.: Rua das Flores" />
+              <PropertyInput label="Cidade" name="cidade" required maxLength={100} placeholder="Ex.: São Paulo" value={address.cidade} onChange={(event) => updateAddress("cidade", event.target.value)} />
+              <PropertyInput label="Bairro" name="bairro" required maxLength={100} placeholder="Ex.: Vila Mariana" value={address.bairro} onChange={(event) => updateAddress("bairro", event.target.value)} />
+            </div>
+            <div className={styles.twoColumns}>
+              <PropertyInput label="Rua" name="rua" maxLength={150} placeholder="Ex.: Rua das Flores" value={address.rua} onChange={(event) => updateAddress("rua", event.target.value)} />
               <PropertyInput label="Número" name="numero" maxLength={30} placeholder="Ex.: 125 ou S/N" />
             </div>
             <div className={styles.threeColumns}>
@@ -133,7 +224,7 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
           <span>* Campos obrigatórios</span>
           <div>
             <button type="reset" className={styles.secondaryButton}>Limpar</button>
-            <button type="submit" className={styles.primaryButton} disabled={!types.length || pending}>
+            <button type="submit" className={styles.primaryButton} disabled={!types.length || pending || searchingCep}>
               {pending ? "Salvando…" : "Salvar imóvel"} <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -150,7 +241,7 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
           <div className={styles.previewBody}>
             <span className={styles.propertyType}>{propertyType?.nome ?? "Tipo de imóvel"}</span>
             <h3>{value("nome").trim() || "Nome do imóvel"}</h3>
-            <p className={styles.previewLocation}><PropertyIcon name="location" />{[value("bairro").trim(), value("cidade").trim()].filter(Boolean).join(", ") || "Bairro, cidade"}</p>
+            <p className={styles.previewLocation}><PropertyIcon name="location" />{[address.bairro.trim(), address.cidade.trim()].filter(Boolean).join(", ") || "Bairro, cidade"}</p>
             {value("valor") && <p>{Number(value("valor")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
             <ul className={styles.previewFacts}>
               <li><PropertyIcon name="bed" />{value("quartos") || "–"} quartos</li>

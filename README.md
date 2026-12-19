@@ -46,6 +46,7 @@ O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O 
 - `property.service.ts` verifica o acesso administrativo, valida os campos e converte o valor em reais para centavos.
 - `property.repository.ts` consulta os tipos e insere o imóvel com parâmetros SQL, utilizando a conexão de `src/lib/db.ts`.
 - O banco preenche `id`, `criado_em` e `atualizado_em` automaticamente. Descrição, rua, número, andar e pavimentos são opcionais.
+- O CEP é consultado pelo ViaCEP no formulário para preencher cidade, bairro e rua. Apenas o endereço é enviado ao cadastro.
 - A API devolve `201` com o ID do imóvel criado ou uma mensagem de erro. O envio usa dados de formulário (`FormData`).
 
 ## Comandos
