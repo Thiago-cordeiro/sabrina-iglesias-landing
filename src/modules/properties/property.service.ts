@@ -1,0 +1,96 @@
+import "server-only";
+import { getCurrentAdmin, requireAdmin } from "@/modules/auth/auth.service";
+import { findPropertyTypes, insertProperty } from "./property.repository";
+import type { NewProperty } from "./property.types";
+
+export class PropertyError extends Error {
+  constructor(message: string, public readonly status: 400 | 401 = 400) {
+    super(message);
+  }
+}
+
+function validateProperty(form: FormData): NewProperty {
+  function text(name: string, label: string, max: number) {
+    const value = form.get(name);
+    if (typeof value !== "string" || !value.trim() || value.trim().length > max) {
+      throw new PropertyError(`Informe ${label} corretamente (até ${max} caracteres).`);
+    }
+    return value.trim();
+  }
+
+  function optionalText(name: string, label: string, max: number) {
+    const value = form.get(name);
+    return value === null || (typeof value === "string" && !value.trim()) ? null : text(name, label, max);
+  }
+
+  function integer(name: string, label: string, min = 0) {
+    const raw = text(name, label, 20);
+    const value = Number(raw);
+    if (!/^-?\d+$/.test(raw) || !Number.isSafeInteger(value) || value < min) {
+      throw new PropertyError(`Informe ${label} com um número inteiro válido.`);
+    }
+    return value;
+  }
+
+  function optionalInteger(name: string, label: string, min = 0) {
+    const value = form.get(name);
+    return value === null || value === "" ? null : integer(name, label, min);
+  }
+
+  function checkbox(name: string) {
+    const value = form.get(name);
+    if (value === null || value === "0") return false;
+    if (value === "1") return true;
+    throw new PropertyError("Selecione uma opção válida para os diferenciais e a situação do imóvel.");
+  }
+
+  const rawArea = text("metros_quadrados", "a área", 20).replace(",", ".");
+  const area = Number(rawArea);
+  if (!/^\d+(?:\.\d+)?$/.test(rawArea) || !Number.isFinite(area) || area < 0.01 || area > 1000000) {
+    throw new PropertyError("Informe uma área válida entre 0,01 e 1.000.000 m².");
+  }
+
+  const price = text("valor", "o valor", 20);
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(price)) {
+    throw new PropertyError("Informe um valor válido em reais, com até duas casas decimais.");
+  }
+  const [reais, decimals = ""] = price.split(/[.,]/);
+  const cents = Number(reais) * 100 + Number(decimals.padEnd(2, "0"));
+  if (!Number.isSafeInteger(cents)) throw new PropertyError("O valor informado é muito alto.");
+
+  return {
+    tipo_id: integer("tipo_id", "o tipo de imóvel", 1),
+    nome: text("nome", "o nome", 120),
+    descricao: optionalText("descricao", "a descrição", 2000),
+    cidade: text("cidade", "a cidade", 100),
+    bairro: text("bairro", "o bairro", 100),
+    rua: optionalText("rua", "a rua", 150),
+    numero: optionalText("numero", "o número", 30),
+    metros_quadrados: area,
+    vagas_garagem: optionalInteger("vagas_garagem", "as vagas de garagem") ?? 0,
+    quartos: optionalInteger("quartos", "os quartos") ?? 0,
+    andar: optionalInteger("andar", "o andar", Number.MIN_SAFE_INTEGER),
+    pavimentos: optionalInteger("pavimentos", "os pavimentos"),
+    banheiros: optionalInteger("banheiros", "os banheiros") ?? 0,
+    tem_piscina: checkbox("tem_piscina"),
+    tem_churrasqueira: checkbox("tem_churrasqueira"),
+    tem_quadra: checkbox("tem_quadra"),
+    tem_parquinho: checkbox("tem_parquinho"),
+    permite_animais: checkbox("permite_animais"),
+    valor_centavos: cents,
+    ativo: checkbox("ativo"),
+  };
+}
+
+export async function listPropertyTypes() {
+  await requireAdmin();
+  return findPropertyTypes();
+}
+
+export async function createProperty(form: FormData) {
+  if (!(await getCurrentAdmin())) throw new PropertyError("Não autenticado.", 401);
+
+  const id = await insertProperty(validateProperty(form));
+  if (id === null) throw new PropertyError("Selecione um tipo de imóvel válido.");
+  return id;
+}

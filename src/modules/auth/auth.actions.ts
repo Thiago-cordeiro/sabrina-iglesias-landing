@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
+import { hasSameOrigin } from "@/lib/request";
 import { createUserStore, isAdminEmail } from "./auth.repository.mjs";
 import { allowLoginAttempt } from "./login-limit.mjs";
 import { isValidEmail, normalizeEmail, verifyPassword } from "./password.mjs";
@@ -10,21 +11,8 @@ import { createSessionToken, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, SESSIO
 
 export type LoginState = { error: string };
 
-async function hasSameOrigin() {
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (!origin || !host) return false;
-  try {
-    const url = new URL(origin);
-    return ["http:", "https:"].includes(url.protocol) && url.host === host;
-  } catch {
-    return false;
-  }
-}
-
 export async function login(_previousState: LoginState, formData: FormData): Promise<LoginState> {
-  if (!(await hasSameOrigin())) return { error: "Solicitação inválida. Recarregue a página." };
+  if (!hasSameOrigin(await headers())) return { error: "Solicitação inválida. Recarregue a página." };
   const rawEmail = formData.get("email");
   const password = formData.get("password");
   if (typeof rawEmail !== "string" || typeof password !== "string") {
@@ -58,7 +46,7 @@ export async function login(_previousState: LoginState, formData: FormData): Pro
 }
 
 export async function logout() {
-  if (!(await hasSameOrigin())) throw new Error("Solicitação inválida.");
+  if (!hasSameOrigin(await headers())) throw new Error("Solicitação inválida.");
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, "", { ...SESSION_COOKIE_OPTIONS, maxAge: 0 });
   redirect("/admin/login");

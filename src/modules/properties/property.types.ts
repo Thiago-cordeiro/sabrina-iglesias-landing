@@ -15,3 +15,31 @@ export type Property = {
   priceIsIllustrative?: boolean;
   status: string;
 };
+
+export type PropertyType = {
+  id: number;
+  nome: string;
+};
+
+export type NewProperty = {
+  tipo_id: number;
+  nome: string;
+  descricao: string | null;
+  cidade: string;
+  bairro: string;
+  rua: string | null;
+  numero: string | null;
+  metros_quadrados: number;
+  vagas_garagem: number;
+  quartos: number;
+  andar: number | null;
+  pavimentos: number | null;
+  banheiros: number;
+  tem_piscina: boolean;
+  tem_churrasqueira: boolean;
+  tem_quadra: boolean;
+  tem_parquinho: boolean;
+  permite_animais: boolean;
+  valor_centavos: number;
+  ativo: boolean;
+};

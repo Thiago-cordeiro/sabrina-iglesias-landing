@@ -39,7 +39,7 @@
 .passwordField input { padding-right: 52px; }
 .passwordField button { position: absolute; top: 1px; right: 1px; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--color-text-subtle); cursor: pointer; }
 .passwordField button:hover { color: var(--color-brand); }
-.primaryButton, .secondaryButton, .uploadButton { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 24px; border: 1px solid transparent; border-radius: 7px; padding: 12px 20px; font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; transition: background .2s, border-color .2s; }
+.primaryButton, .secondaryButton { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 24px; border: 1px solid transparent; border-radius: 7px; padding: 12px 20px; font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; transition: background .2s, border-color .2s; }
 .primaryButton { background: var(--color-brand); color: white; }
 .primaryButton:hover { background: var(--color-brand-hover); }
 .primaryButton:disabled { cursor: wait; opacity: .65; }
@@ -74,7 +74,9 @@
 .demoBanner strong { font-weight: 600; color: #254d87; }
 .infoIcon { display: grid; flex-shrink: 0; width: 16px; height: 16px; place-items: center; border: 1px solid #7d9dc8; border-radius: 50%; color: #416eac; font-size: 10px; font-family: Georgia, serif; }
 .editorGrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 28px; }
-.formColumn { display: grid; gap: 20px; min-width: 0; }
+.formColumn { display: grid; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.checkbox { display: flex; align-items: center; gap: 9px; color: #26364b; font-size: 12px; cursor: pointer; }
+.checkbox input { width: 16px; height: 16px; margin: 0; accent-color: var(--color-brand); }
 .panel { min-width: 0; padding: 26px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
 .panelHeading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 26px; }
 .step { display: grid; width: 30px; height: 30px; flex-shrink: 0; place-items: center; border: 1px solid #e3ebf8; border-radius: 7px; background: #f3f7fe; color: var(--color-brand); font-size: 10px; }
@@ -85,28 +87,8 @@
 .threeColumns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .fieldHint { color: var(--color-text-subtle); font-size: 10px; line-height: 1.5; }
 .optional { color: var(--color-text-subtle); font-size: 10px; font-weight: 400; }
-.photoCount { margin-left: auto; padding-top: 5px; color: var(--color-text-subtle); font-size: 10px; white-space: nowrap; }
-.dropzone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 30px 16px 24px; border: 1px dashed #c5d3e6; border-radius: 8px; background: #fafcff; text-align: center; transition: background .2s, border-color .2s; }
-.dragging { border-color: var(--color-brand); background: #eaf2ff; }
-.uploadSymbol { display: grid; width: 44px; height: 44px; place-items: center; margin-bottom: 8px; border: 1px solid #dce6f5; border-radius: 12px; background: white; color: var(--color-brand); }
-.dropzone strong { font-size: 12px; font-weight: 500; }
-.dropzone > span { color: var(--color-text-subtle); font-size: 10px; }
-.dropzone small { margin-top: 6px; color: var(--color-text-subtle); font-size: 9px; line-height: 1.7; }
-.uploadButton { position: relative; overflow: hidden; min-height: 38px; margin-top: 8px; border-color: #d6e0ef; padding: 9px 14px; background: #fff; color: #2c4a74; font-size: 11px; }
-.uploadButton:hover { background: var(--color-surface); border-color: #a9c4eb; }
-.fileInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.uploadButton:focus-within { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 .error { margin: 12px 0 0; color: #b42318; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
 .error:empty { display: none; }
-.photoHint { margin: 20px 0 12px; color: var(--color-text-subtle); font-size: 10px; line-height: 1.7; }
-.photoGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.photoTile { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid #dce6f2; border-radius: 7px; background: #eff3f8; }
-.photoTile img { object-fit: cover; }
-.removePhoto { position: absolute; top: 6px; right: 6px; display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #344257; cursor: pointer; }
-.removePhoto:hover { background: #fee9e7; color: #b42318; }
-.removePhoto svg { width: 15px; height: 15px; }
-.coverButton { position: absolute; right: 5px; bottom: 5px; left: 5px; min-height: 30px; border: 0; border-radius: 4px; padding: 5px; background: #ffffffeb; color: #233b61; font: inherit; font-size: 10px; cursor: pointer; }
-.coverButton[aria-pressed="true"] { background: var(--color-brand); color: #fff; }
 .formActions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .formActions > span { color: var(--color-text-subtle); font-size: 10px; }
 .formActions > div { display: flex; gap: 10px; }
@@ -133,9 +115,8 @@
 .previewDescription { display: -webkit-box; overflow: hidden; margin: 18px 0 0; color: var(--color-text-subtle); font-size: 11px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-line-clamp: 5; -webkit-box-orient: vertical; }
 .featureTags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 16px; }
 .featureTags span { max-width: 100%; border-radius: 4px; padding: 5px 7px; background: #f0f5fc; color: #466082; font-size: 9px; overflow-wrap: anywhere; }
-.previewNote { margin: 14px 4px; color: var(--color-text-subtle); font-size: 10px; line-height: 1.8; }
 .adminFooter { display: flex; justify-content: space-between; gap: 16px; margin-top: 44px; border-top: 1px solid #e3e9f1; padding: 24px 0 0; color: #768398; font-size: 10px; }
-.primaryButton:focus-visible, .secondaryButton:focus-visible, .passwordField button:focus-visible, .removePhoto:focus-visible, .coverButton:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+.primaryButton:focus-visible, .secondaryButton:focus-visible, .passwordField button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 
 @media (min-width: 1600px) {
   .loginVisual { min-height: calc(100svh - 24px); }
@@ -189,7 +170,6 @@
   .threeColumns { gap: 10px; }
   .threeColumns .field input { padding-inline: 10px; }
   .threeColumns .field label { font-size: 11px; }
-  .photoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .formActions { align-items: flex-start; flex-direction: column; }
   .formActions > div { width: 100%; }
   .formActions .primaryButton { flex: 1; }

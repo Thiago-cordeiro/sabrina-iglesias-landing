@@ -24,7 +24,7 @@ function actionForm(html) {
   return form;
 }
 
-test("HTTP login, protected routes, forged cookies, CSRF and logout", { timeout: 90_000 }, async () => {
+test("HTTP login, protected property creation, forged cookies, CSRF and logout", { timeout: 90_000 }, async () => {
   const listener = createServer();
   await new Promise((resolve) => listener.listen(0, "127.0.0.1", resolve));
   const port = listener.address().port;
@@ -45,6 +45,8 @@ test("HTTP login, protected routes, forged cookies, CSRF and logout", { timeout:
   const password = randomBytes(24).toString("base64url");
   const regularEmail = "regular@example.invalid";
   await db.execute(await readFile(new URL("../fixtures/usuarios.sql", import.meta.url), "utf8"));
+  await db.executeMultiple(await readFile(new URL("../fixtures/imoveis.sql", import.meta.url), "utf8"));
+  await db.execute({ sql: "INSERT INTO tipos_imoveis (nome) VALUES (?)", args: ["Sobrado de teste"] });
   const passwordHash = await hashPassword(password);
   await store.create(email, passwordHash);
   await store.create(regularEmail, passwordHash);
@@ -113,6 +115,58 @@ test("HTTP login, protected routes, forged cookies, CSRF and logout", { timeout:
     assert.equal(dashboard.status, 200);
     assert.ok(html.includes("Um novo endereço."));
     assert.ok(html.includes("Sair do painel"));
+    assert.ok(html.includes("Sobrado de teste"));
+
+    const property = {
+      tipo_id: "1", nome: "Casa'); DROP TABLE imoveis; --", descricao: "Descrição de teste",
+      cidade: "São Paulo", bairro: "Centro", rua: "Rua das Flores", numero: "S/N",
+      metros_quadrados: "125.50", vagas_garagem: "0", quartos: "3", banheiros: "2",
+      andar: "", pavimentos: "2", tem_piscina: "1", permite_animais: "1", valor: "123456.78", ativo: "1",
+    };
+    async function postProperty(overrides = {}, session = cookie, origin = base) {
+      const body = new FormData();
+      for (const [key, value] of Object.entries({ ...property, ...overrides })) body.set(key, value);
+      return fetch(`${base}/api/admin/imoveis`, { method: "POST", headers: { cookie: session, origin }, body });
+    }
+    assert.equal((await postProperty({}, "")).status, 401);
+    assert.equal((await postProperty({}, cookie, "https://attacker.invalid")).status, 403);
+    assert.equal((await postProperty({ tipo_id: "999" })).status, 400);
+    assert.equal((await postProperty({ tipo_id: "1 OR 1=1" })).status, 400);
+    assert.equal((await postProperty({ valor: "10.123" })).status, 400);
+    assert.equal((await postProperty({ nome: " " })).status, 400);
+    assert.equal((await db.execute("SELECT COUNT(*) AS count FROM imoveis")).rows[0].count, 0);
+
+    const created = await postProperty();
+    assert.equal(created.status, 201, `Cadastro falhou: ${await created.clone().text()}`);
+    const { id } = await created.json();
+    const { rows: [saved] } = await db.execute({ sql: "SELECT * FROM imoveis WHERE id = ?", args: [id] });
+    assert.equal(saved.nome, property.nome);
+    assert.equal(saved.descricao, property.descricao);
+    assert.equal(saved.tipo_id, 1);
+    assert.equal(saved.metros_quadrados, 125.5);
+    assert.equal(saved.vagas_garagem, 0);
+    assert.equal(saved.andar, null);
+    assert.equal(saved.pavimentos, 2);
+    assert.equal(saved.tem_piscina, 1);
+    assert.equal(saved.tem_churrasqueira, 0);
+    assert.equal(saved.permite_animais, 1);
+    assert.equal(saved.valor_centavos, 12345678);
+    assert.equal(saved.ativo, 1);
+    assert.equal(saved.criado_em, saved.atualizado_em);
+    assert.ok(Number.isFinite(Date.parse(saved.criado_em)));
+
+    const minimal = await postProperty({ descricao: "", rua: "", numero: "", pavimentos: "", quartos: "", banheiros: "", ativo: "0" });
+    assert.equal(minimal.status, 201);
+    const { id: minimalId } = await minimal.json();
+    const { rows: [minimalSaved] } = await db.execute({ sql: "SELECT * FROM imoveis WHERE id = ?", args: [minimalId] });
+    assert.equal(minimalSaved.descricao, null);
+    assert.equal(minimalSaved.rua, null);
+    assert.equal(minimalSaved.numero, null);
+    assert.equal(minimalSaved.pavimentos, null);
+    assert.equal(minimalSaved.quartos, 0);
+    assert.equal(minimalSaved.banheiros, 0);
+    assert.equal(minimalSaved.ativo, 0);
+
     const logout = await fetch(`${base}/admin/imoveis`, { method: "POST", headers: { cookie, origin: base }, body: actionForm(html), redirect: "manual" });
     assert.equal(logout.status, 303);
     assert.equal(new URL(logout.headers.get("location"), base).pathname, "/admin/login");
@@ -121,7 +175,7 @@ test("HTTP login, protected routes, forged cookies, CSRF and logout", { timeout:
     assert.equal(await store.resetPassword((await store.findByEmail(email)).id, await hashPassword(randomBytes(24).toString("base64url"))), true);
     assert.equal((await fetch(`${base}/admin/imoveis`, { headers: { cookie }, redirect: "manual" })).status, 303);
     const tables = await db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
-    assert.deepEqual(tables.rows.map((row) => row.name), ["usuarios"]);
+    assert.deepEqual(tables.rows.map((row) => row.name).sort(), ["imoveis", "tipos_imoveis", "usuarios"]);
   } finally {
     if (child.pid && child.exitCode === null && child.signalCode === null) {
       const closed = new Promise((resolve) => child.once("close", resolve));

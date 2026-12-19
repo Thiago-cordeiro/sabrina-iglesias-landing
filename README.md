@@ -38,7 +38,15 @@ tests/
 └── fixtures/                  Esquema SQL usado pelos testes
 ```
 
-O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos e o formulário do painel funciona em modo de demonstração.
+O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O painel cadastra imóveis no Turso, usando as tabelas `imoveis` e `tipos_imoveis` existentes.
+
+## Cadastro de imóveis
+
+- A página `/admin/imoveis` carrega os tipos diretamente no servidor e envia o formulário para `POST /api/admin/imoveis`.
+- `property.service.ts` verifica o acesso administrativo, valida os campos e converte o valor em reais para centavos.
+- `property.repository.ts` consulta os tipos e insere o imóvel com parâmetros SQL, utilizando a conexão de `src/lib/db.ts`.
+- O banco preenche `id`, `criado_em` e `atualizado_em` automaticamente. Descrição, rua, número, andar e pavimentos são opcionais.
+- A API devolve `201` com o ID do imóvel criado ou uma mensagem de erro. O envio usa dados de formulário (`FormData`).
 
 ## Comandos
 
