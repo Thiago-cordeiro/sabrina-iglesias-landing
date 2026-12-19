@@ -40,14 +40,15 @@ tests/
 
 O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O painel cadastra imóveis no Turso, usando as tabelas `imoveis` e `tipos_imoveis` existentes.
 
-## Cadastro de imóveis
+## Administração de imóveis
 
-- A página `/admin/imoveis` carrega os tipos diretamente no servidor e envia o formulário para `POST /api/admin/imoveis`.
+- A página `/admin/imoveis` lista os imóveis do banco. Os filtros de busca, tipo e situação são enviados pela URL e aplicados no servidor.
+- `/admin/imoveis/novo` e `/admin/imoveis/[id]/editar` compartilham o formulário de imóveis. O cadastro usa `POST /api/admin/imoveis` e a edição usa `PUT /api/admin/imoveis/[id]`.
 - `property.service.ts` verifica o acesso administrativo, valida os campos e converte o valor em reais para centavos.
-- `property.repository.ts` consulta os tipos e insere o imóvel com parâmetros SQL, utilizando a conexão de `src/lib/db.ts`.
+- `property.repository.ts` consulta, insere e atualiza os imóveis com parâmetros SQL, utilizando a conexão de `src/lib/db.ts`.
 - O banco preenche `id`, `criado_em` e `atualizado_em` automaticamente. Descrição, rua, número, andar e pavimentos são opcionais.
 - O CEP é consultado pelo ViaCEP no formulário para preencher cidade, bairro e rua. Apenas o endereço é enviado ao cadastro.
-- A API devolve `201` com o ID do imóvel criado ou uma mensagem de erro. O envio usa dados de formulário (`FormData`).
+- A API devolve `201` no cadastro e `200` na edição, com o ID do imóvel, ou uma mensagem de erro. O envio usa dados de formulário (`FormData`).
 
 ## Comandos
 

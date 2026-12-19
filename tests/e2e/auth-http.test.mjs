@@ -24,7 +24,7 @@ function actionForm(html) {
   return form;
 }
 
-test("HTTP login, protected property creation, forged cookies, CSRF and logout", { timeout: 90_000 }, async () => {
+test("HTTP login, protected property management, forged cookies, CSRF and logout", { timeout: 90_000 }, async () => {
   const listener = createServer();
   await new Promise((resolve) => listener.listen(0, "127.0.0.1", resolve));
   const port = listener.address().port;
@@ -90,7 +90,7 @@ test("HTTP login, protected property creation, forged cookies, CSRF and logout",
     assert.equal(anonymous.status, 303);
     assert.equal(new URL(anonymous.headers.get("location"), base).pathname, "/admin/login");
     assert.match(anonymous.headers.get("cache-control"), /no-store/);
-    assert.ok(!(await anonymous.text()).includes("Um novo endereço."));
+    assert.ok(!(await anonymous.text()).includes("Novo empreendimento"));
     assert.equal((await fetch(`${base}/admin/imoveis`, { headers: { cookie: `hofin_admin=${"a".repeat(43)}` }, redirect: "manual" })).status, 303);
     assert.equal((await fetch(`${base}/api/admin/private`)).status, 401);
     const wrong = await postLogin("incorrect password long enough");
@@ -113,10 +113,15 @@ test("HTTP login, protected property creation, forged cookies, CSRF and logout",
     const dashboard = await fetch(`${base}/admin/imoveis`, { headers: { cookie } });
     const html = await dashboard.text();
     assert.equal(dashboard.status, 200);
-    assert.ok(html.includes("Um novo endereço."));
+    assert.ok(html.includes("Nenhum empreendimento cadastrado"));
     assert.ok(html.includes("Sair do painel"));
-    assert.ok(html.includes("Sobrado de teste"));
-    const cepInput = html.match(/<input\b[^>]*\bid="cep"[^>]*>/)?.[0];
+    assert.ok(html.includes("/admin/imoveis/novo"));
+    assert.equal((await fetch(`${base}/admin/imoveis/novo`, { redirect: "manual" })).status, 303);
+    const createPage = await fetch(`${base}/admin/imoveis/novo`, { headers: { cookie } });
+    assert.equal(createPage.status, 200);
+    const createHtml = await createPage.text();
+    assert.ok(createHtml.includes("Sobrado de teste"));
+    const cepInput = createHtml.match(/<input\b[^>]*\bid="cep"[^>]*>/)?.[0];
     assert.ok(cepInput);
     assert.ok(!cepInput.includes('name="cep"'));
 
@@ -169,6 +174,48 @@ test("HTTP login, protected property creation, forged cookies, CSRF and logout",
     assert.equal(minimalSaved.quartos, 0);
     assert.equal(minimalSaved.banheiros, 0);
     assert.equal(minimalSaved.ativo, 0);
+
+    const listing = await (await fetch(`${base}/admin/imoveis`, { headers: { cookie } })).text();
+    assert.ok(listing.includes(`/admin/imoveis/${id}/editar`));
+    assert.ok(listing.includes(`/admin/imoveis/${minimalId}/editar`));
+    const filteredListing = await (await fetch(`${base}/admin/imoveis?situacao=inativo&tipo=1&busca=Centro`, { headers: { cookie } })).text();
+    assert.ok(!filteredListing.includes(`/admin/imoveis/${id}/editar`));
+    assert.ok(filteredListing.includes(`/admin/imoveis/${minimalId}/editar`));
+    const emptyListing = await (await fetch(`${base}/admin/imoveis?busca=sem-resultados`, { headers: { cookie } })).text();
+    assert.ok(emptyListing.includes("Nenhum empreendimento encontrado"));
+
+    const editPath = `/admin/imoveis/${id}/editar`;
+    assert.equal((await fetch(`${base}${editPath}`, { redirect: "manual" })).status, 303);
+    const editPage = await fetch(`${base}${editPath}`, { headers: { cookie } });
+    assert.equal(editPage.status, 200);
+    const editHtml = await editPage.text();
+    assert.ok(editHtml.includes("Editar empreendimento"));
+    assert.ok(editHtml.includes('value="123456.78"'));
+    assert.ok(editHtml.includes('value="Rua das Flores"'));
+    assert.ok(editHtml.includes("Salvar alterações"));
+
+    async function putProperty(overrides = {}, session = cookie, origin = base, propertyId = id) {
+      const body = new FormData();
+      for (const [key, value] of Object.entries({ ...property, ...overrides })) body.set(key, value);
+      return fetch(`${base}/api/admin/imoveis/${propertyId}`, { method: "PUT", headers: { cookie: session, origin }, body });
+    }
+    assert.equal((await putProperty({}, "")).status, 401);
+    assert.equal((await putProperty({}, cookie, "https://attacker.invalid")).status, 403);
+    assert.equal((await putProperty({ tipo_id: "999" })).status, 400);
+    assert.equal((await putProperty({}, cookie, base, "999999")).status, 404);
+    const updated = await putProperty({ nome: "Residencial atualizado", valor: "900000.25", tem_piscina: "0", ativo: "0" });
+    assert.equal(updated.status, 200, `Edição falhou: ${await updated.clone().text()}`);
+    assert.equal((await updated.json()).id, id);
+    const { rows: [edited] } = await db.execute({ sql: "SELECT * FROM imoveis WHERE id = ?", args: [id] });
+    assert.equal(edited.nome, "Residencial atualizado");
+    assert.equal(edited.valor_centavos, 90000025);
+    assert.equal(edited.tem_piscina, 0);
+    assert.equal(edited.ativo, 0);
+    assert.equal(edited.criado_em, saved.criado_em);
+    assert.equal((await db.execute("SELECT COUNT(*) AS count FROM imoveis")).rows[0].count, 2);
+    const refreshedListing = await (await fetch(`${base}/admin/imoveis?busca=atualizado&situacao=inativo`, { headers: { cookie } })).text();
+    assert.ok(refreshedListing.includes("Residencial atualizado"));
+    assert.ok(refreshedListing.includes(`/admin/imoveis/${id}/editar`));
 
     const logout = await fetch(`${base}/admin/imoveis`, { method: "POST", headers: { cookie, origin: base }, body: actionForm(html), redirect: "manual" });
     assert.equal(logout.status, 303);

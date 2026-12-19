@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ComponentPropsWithoutRef } from "react";
+import { useRouter } from "next/navigation";
 import styles from "@/styles/admin.module.css";
-import type { PropertyType } from "../property.types";
+import type { AdminProperty, PropertyType } from "../property.types";
 import { lookupCep, type PropertyAddress } from "../cep.service";
 import PropertyIcon from "./property-icon";
 
@@ -12,9 +13,28 @@ const amenities = [
   { name: "tem_quadra", label: "Quadra" },
   { name: "tem_parquinho", label: "Parquinho" },
   { name: "permite_animais", label: "Permite animais" },
-];
+] as const;
 
 const emptyAddress: PropertyAddress = { cidade: "", bairro: "", rua: "" };
+
+function initialAddress(property?: AdminProperty): PropertyAddress {
+  return property ? { cidade: property.cidade, bairro: property.bairro, rua: property.rua ?? "" } : emptyAddress;
+}
+
+function priceInReais(cents: number) {
+  return `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+}
+
+function initialPreview(property?: AdminProperty) {
+  if (!property) return null;
+  const data = new FormData();
+  for (const [name, value] of Object.entries(property)) {
+    if (value === true) data.set(name, "1");
+    else if (typeof value === "string" || typeof value === "number") data.set(name, String(value));
+  }
+  data.set("valor", priceInReais(property.valor_centavos));
+  return data;
+}
 
 function PropertyInput({ label, name, ...props }: ComponentPropsWithoutRef<"input"> & { label: string; name: string }) {
   return (
@@ -25,12 +45,14 @@ function PropertyInput({ label, name, ...props }: ComponentPropsWithoutRef<"inpu
   );
 }
 
-export default function PropertyForm({ types }: { types: PropertyType[] }) {
-  const [preview, setPreview] = useState<FormData | null>(null);
+export default function PropertyForm({ types, property }: { types: PropertyType[]; property?: AdminProperty }) {
+  const router = useRouter();
+  const endpoint = property ? `/api/admin/imoveis/${property.id}` : "/api/admin/imoveis";
+  const [preview, setPreview] = useState<FormData | null>(() => initialPreview(property));
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string } | null>(null);
   const [cep, setCep] = useState("");
-  const [address, setAddress] = useState(emptyAddress);
+  const [address, setAddress] = useState(() => initialAddress(property));
   const [searchingCep, setSearchingCep] = useState(false);
   const [cepFeedback, setCepFeedback] = useState<{ error: boolean; message: string } | null>(null);
   const cepRequest = useRef<AbortController | null>(null);
@@ -94,29 +116,28 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
   function resetForm() {
     cancelCepLookup();
     setCep("");
-    setAddress(emptyAddress);
+    setAddress(initialAddress(property));
     setCepFeedback(null);
-    setPreview(null);
+    setPreview(initialPreview(property));
     setFeedback(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || searchingCep) return;
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(event.currentTarget);
     setFeedback(null);
     setPending(true);
 
     try {
-      const response = await fetch("/api/admin/imoveis", { method: "POST", body: data });
+      const response = await fetch(endpoint, { method: property ? "PUT" : "POST", body: data });
       if (!response.ok) {
         const result: { error?: string } = await response.json();
-        setFeedback({ error: true, message: result.error ?? "Não foi possível cadastrar o imóvel." });
+        setFeedback({ error: true, message: result.error ?? "Não foi possível salvar o imóvel." });
         return;
       }
-      form.reset();
-      setFeedback({ error: false, message: "Imóvel cadastrado com sucesso!" });
+      router.replace(`/admin/imoveis?salvo=${property ? "editado" : "criado"}`);
+      router.refresh();
     } catch {
       setFeedback({ error: true, message: "Não foi possível concluir a solicitação. Verifique sua conexão." });
     } finally {
@@ -128,7 +149,7 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
     <form
       className={styles.editorGrid}
       method="post"
-      action="/api/admin/imoveis"
+      action={endpoint}
       onSubmit={handleSubmit}
       onChange={(event) => {
         setPreview(new FormData(event.currentTarget));
@@ -141,26 +162,26 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
         <section className={styles.panel} aria-labelledby="details-title">
           <div className={styles.panelHeading}>
             <span className={styles.step}>01</span>
-            <div><h2 id="details-title">Sobre o imóvel</h2><p>As informações que apresentam esse novo lar.</p></div>
+            <div><h2 id="details-title">Sobre o imóvel</h2><p>Informações gerais do empreendimento.</p></div>
           </div>
           <div className={styles.fields}>
-            <PropertyInput label="Nome do imóvel" name="nome" required maxLength={120} placeholder="Ex.: Residencial Essência" />
+            <PropertyInput label="Nome do imóvel" name="nome" required maxLength={120} placeholder="Ex.: Residencial Essência" defaultValue={property?.nome} />
             <div className={styles.twoColumns}>
               <div className={styles.field}>
                 <label htmlFor="tipo_id">Tipo de imóvel <span>*</span></label>
-                <select id="tipo_id" name="tipo_id" required defaultValue="">
+                <select id="tipo_id" name="tipo_id" required defaultValue={property?.tipo_id ?? ""}>
                   <option value="" disabled>Selecione um tipo</option>
                   {types.map((type) => <option key={type.id} value={type.id}>{type.nome}</option>)}
                 </select>
               </div>
-              <PropertyInput label="Valor (R$)" name="valor" type="number" required min="0" step="0.01" placeholder="0,00" />
+              <PropertyInput label="Valor (R$)" name="valor" type="number" required min="0" step="0.01" placeholder="0,00" defaultValue={property ? priceInReais(property.valor_centavos) : ""} />
             </div>
             <div className={styles.field}>
               <label htmlFor="descricao">Descrição</label>
-              <textarea id="descricao" name="descricao" maxLength={2000} rows={4} placeholder="Conte o que torna este imóvel especial..." />
+              <textarea id="descricao" name="descricao" maxLength={2000} rows={4} placeholder="Conte o que torna este imóvel especial..." defaultValue={property?.descricao ?? ""} />
               <span className={styles.fieldHint}>{value("descricao").length}/2.000 caracteres</span>
             </div>
-            <label className={styles.checkbox}><input name="ativo" type="checkbox" value="1" defaultChecked /> Imóvel ativo</label>
+            <label className={styles.checkbox}><input name="ativo" type="checkbox" value="1" defaultChecked={property?.ativo ?? true} /> Imóvel ativo</label>
           </div>
         </section>
         <section className={styles.panel} aria-labelledby="location-title">
@@ -197,15 +218,15 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
             </div>
             <div className={styles.twoColumns}>
               <PropertyInput label="Rua" name="rua" maxLength={150} placeholder="Ex.: Rua das Flores" value={address.rua} onChange={(event) => updateAddress("rua", event.target.value)} />
-              <PropertyInput label="Número" name="numero" maxLength={30} placeholder="Ex.: 125 ou S/N" />
+              <PropertyInput label="Número" name="numero" maxLength={30} placeholder="Ex.: 125 ou S/N" defaultValue={property?.numero ?? ""} />
             </div>
             <div className={styles.threeColumns}>
-              <PropertyInput label="Quartos" name="quartos" type="number" min="0" step="1" defaultValue="0" />
-              <PropertyInput label="Banheiros" name="banheiros" type="number" min="0" step="1" defaultValue="0" />
-              <PropertyInput label="Vagas" name="vagas_garagem" type="number" min="0" step="1" defaultValue="0" />
-              <PropertyInput label="Área (m²)" name="metros_quadrados" type="number" required min="0.01" max="1000000" step="0.01" placeholder="0,00" />
-              <PropertyInput label="Andar" name="andar" type="number" step="1" placeholder="Opcional" />
-              <PropertyInput label="Pavimentos" name="pavimentos" type="number" min="0" step="1" placeholder="Opcional" />
+              <PropertyInput label="Quartos" name="quartos" type="number" min="0" step="1" defaultValue={property?.quartos ?? 0} />
+              <PropertyInput label="Banheiros" name="banheiros" type="number" min="0" step="1" defaultValue={property?.banheiros ?? 0} />
+              <PropertyInput label="Vagas" name="vagas_garagem" type="number" min="0" step="1" defaultValue={property?.vagas_garagem ?? 0} />
+              <PropertyInput label="Área (m²)" name="metros_quadrados" type="number" required min="0.01" max="1000000" step="any" placeholder="0,00" defaultValue={property?.metros_quadrados ?? ""} />
+              <PropertyInput label="Andar" name="andar" type="number" step="1" placeholder="Opcional" defaultValue={property?.andar ?? ""} />
+              <PropertyInput label="Pavimentos" name="pavimentos" type="number" min="0" step="1" placeholder="Opcional" defaultValue={property?.pavimentos ?? ""} />
             </div>
           </div>
         </section>
@@ -216,16 +237,16 @@ export default function PropertyForm({ types }: { types: PropertyType[] }) {
           </div>
           <div className={styles.twoColumns}>
             {amenities.map(({ name, label }) => (
-              <label key={name} className={styles.checkbox}><input type="checkbox" name={name} value="1" /> {label}</label>
+              <label key={name} className={styles.checkbox}><input type="checkbox" name={name} value="1" defaultChecked={property?.[name] ?? false} /> {label}</label>
             ))}
           </div>
         </section>
         <div className={styles.formActions}>
           <span>* Campos obrigatórios</span>
           <div>
-            <button type="reset" className={styles.secondaryButton}>Limpar</button>
+            <button type="reset" className={styles.secondaryButton}>{property ? "Restaurar" : "Limpar"}</button>
             <button type="submit" className={styles.primaryButton} disabled={!types.length || pending || searchingCep}>
-              {pending ? "Salvando…" : "Salvar imóvel"} <span aria-hidden="true">→</span>
+              {pending ? "Salvando…" : property ? "Salvar alterações" : "Salvar imóvel"} <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>

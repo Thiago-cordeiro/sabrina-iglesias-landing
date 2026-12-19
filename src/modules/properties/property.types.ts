@@ -43,3 +43,16 @@ export type NewProperty = {
   valor_centavos: number;
   ativo: boolean;
 };
+
+export type AdminProperty = NewProperty & { id: string };
+
+export type PropertySummary = Pick<AdminProperty,
+  "id" | "tipo_id" | "nome" | "cidade" | "bairro" | "metros_quadrados" |
+  "vagas_garagem" | "quartos" | "banheiros" | "valor_centavos" | "ativo"
+> & { tipo_nome: string };
+
+export type PropertyFilters = {
+  busca: string;
+  tipo: string;
+  situacao: "" | "ativo" | "inativo";
+};

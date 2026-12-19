@@ -1,10 +1,10 @@
 import "server-only";
 import { getCurrentAdmin, requireAdmin } from "@/modules/auth/auth.service";
-import { findPropertyTypes, insertProperty } from "./property.repository";
-import type { NewProperty } from "./property.types";
+import { findProperties, findPropertyById, findPropertyTypes, insertProperty, updatePropertyById } from "./property.repository";
+import type { NewProperty, PropertyFilters } from "./property.types";
 
 export class PropertyError extends Error {
-  constructor(message: string, public readonly status: 400 | 401 = 400) {
+  constructor(message: string, public readonly status: 400 | 401 | 404 = 400) {
     super(message);
   }
 }
@@ -87,10 +87,43 @@ export async function listPropertyTypes() {
   return findPropertyTypes();
 }
 
+export function parsePropertyFilters(params: Record<string, string | string[] | undefined>): PropertyFilters {
+  const { busca, tipo, situacao } = params;
+  return {
+    busca: typeof busca === "string" ? busca.trim().slice(0, 120) : "",
+    tipo: typeof tipo === "string" && /^[1-9]\d{0,15}$/.test(tipo) && Number.isSafeInteger(Number(tipo)) ? tipo : "",
+    situacao: situacao === "ativo" || situacao === "inativo" ? situacao : "",
+  };
+}
+
+export async function listProperties(filters: PropertyFilters) {
+  await requireAdmin();
+  return findProperties(filters);
+}
+
+export async function getProperty(id: string) {
+  await requireAdmin();
+  return isPropertyId(id) ? findPropertyById(id) : null;
+}
+
+function isPropertyId(id: string) {
+  return /^[1-9]\d{0,18}$/.test(id);
+}
+
 export async function createProperty(form: FormData) {
   if (!(await getCurrentAdmin())) throw new PropertyError("Não autenticado.", 401);
 
   const id = await insertProperty(validateProperty(form));
   if (id === null) throw new PropertyError("Selecione um tipo de imóvel válido.");
   return id;
+}
+
+export async function updateProperty(id: string, form: FormData) {
+  if (!(await getCurrentAdmin())) throw new PropertyError("Não autenticado.", 401);
+  if (!isPropertyId(id)) throw new PropertyError("Imóvel não encontrado.", 404);
+
+  const updatedId = await updatePropertyById(id, validateProperty(form));
+  if (updatedId !== null) return updatedId;
+  if (!(await findPropertyById(id))) throw new PropertyError("Imóvel não encontrado.", 404);
+  throw new PropertyError("Selecione um tipo de imóvel válido.");
 }

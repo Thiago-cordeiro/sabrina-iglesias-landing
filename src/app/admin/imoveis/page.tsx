@@ -1,30 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { logout } from "@/modules/auth/auth.actions";
 import { requireAdmin } from "@/modules/auth/auth.service";
-import PropertyForm from "@/modules/properties/components/property-form";
-import { listPropertyTypes } from "@/modules/properties/property.service";
+import PropertyAdminListing from "@/modules/properties/components/property-admin-listing";
+import PropertyFiltersDialog from "@/modules/properties/components/property-filters-dialog";
+import { listProperties, listPropertyTypes, parsePropertyFilters } from "@/modules/properties/property.service";
 import styles from "@/styles/admin.module.css";
+import listingStyles from "@/modules/properties/components/property-admin-listing.module.css";
 
-export const metadata: Metadata = { title: "Cadastrar imóvel" };
+export const metadata: Metadata = { title: "Empreendimentos" };
 
-export default async function AdminPropertiesPage() {
+export default async function AdminPropertiesPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin();
-  const types = await listPropertyTypes().catch(() => null);
+  const params = await searchParams;
+  const filters = parsePropertyFilters(params);
+  const data = await Promise.all([listProperties(filters), listPropertyTypes()]).catch(() => null);
+
   return (
-    <div className={styles.dashboard}>
-      <header className={styles.adminHeader}>
-        <div className={styles.brandGroup}><Link href="/admin/imoveis" className={styles.logo}>HOFIN</Link><span className={styles.headerDivider} /><span className={styles.adminLabel}>Administração</span></div>
-        <nav aria-label="Navegação administrativa"><Link href="/" className={styles.siteLink}>Ver site <span aria-hidden="true">↗</span></Link><form action={logout}><button type="submit" className={styles.exitLink}>Sair do painel <span aria-hidden="true">→</span></button></form></nav>
-      </header>
-      <main className={styles.dashboardMain}>
-        <div className={styles.breadcrumb}><span>Imóveis</span><span aria-hidden="true">/</span><span>Novo imóvel</span></div>
-        <div className={styles.pageHeading}><div><span className={styles.sectionLabel}>SEU PORTFÓLIO</span><h1>Um novo endereço.</h1><p>Cadastre as informações do imóvel no seu portfólio.</p></div><span className={styles.draftBadge}><span />Novo cadastro</span></div>
-        <div className={styles.demoBanner}><span className={styles.infoIcon} aria-hidden="true">i</span><p>O cadastro salva os dados do imóvel. As imagens poderão ser adicionadas em uma próxima etapa.</p></div>
-        {!types?.length && <p role="alert" className={styles.error}>{types ? "Cadastre pelo menos um tipo de imóvel para continuar." : "Não foi possível carregar os tipos de imóvel. Recarregue a página."}</p>}
-        <PropertyForm types={types ?? []} />
-        <footer className={styles.adminFooter}><span>HOFIN · Painel administrativo</span><span>Feito para novos capítulos.</span></footer>
-      </main>
-    </div>
+    <>
+      <div className={styles.breadcrumb}><span>Administração</span><span aria-hidden="true">/</span><span>Empreendimentos</span></div>
+      <div className={`${styles.pageHeading} ${listingStyles.heading}`}>
+        <div>
+          <h1>Empreendimentos</h1>
+          <p>Gerencie os imóveis cadastrados no seu portfólio.</p>
+        </div>
+        <div className={listingStyles.headingActions}>
+          <PropertyFiltersDialog filters={filters} types={data?.[1] ?? []} />
+          <Link href="/admin/imoveis/novo" className={styles.primaryButton}>
+            <span aria-hidden="true">+</span> Novo empreendimento
+          </Link>
+        </div>
+      </div>
+      {params.salvo === "criado" && <p role="status" className={styles.success}>Empreendimento cadastrado com sucesso!</p>}
+      {params.salvo === "editado" && <p role="status" className={styles.success}>Empreendimento atualizado com sucesso!</p>}
+      {data ? (
+        <PropertyAdminListing properties={data[0]} filters={filters} />
+      ) : (
+        <div className={listingStyles.empty}>
+          <h2>Não foi possível carregar os empreendimentos.</h2>
+          <p>Tente novamente em instantes.</p>
+          <Link href="/admin/imoveis" className={styles.secondaryButton}>Tentar novamente</Link>
+        </div>
+      )}
+    </>
   );
 }
