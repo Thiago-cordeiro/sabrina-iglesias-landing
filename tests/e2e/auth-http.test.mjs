@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { relative, resolve, sep } from "node:path";
 import { createServer } from "node:net";
+import { createServer as createHttpServer } from "node:http";
 import { test } from "node:test";
 import { createClient } from "@libsql/client";
 import nextConfig from "../../next.config.ts";
@@ -30,6 +31,21 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
   const port = listener.address().port;
   await new Promise((resolve) => listener.close(resolve));
   const base = `http://127.0.0.1:${port}`;
+  const objects = new Map();
+  const r2 = createHttpServer(async (request, response) => {
+    const path = new URL(request.url, "http://localhost").pathname;
+    if (request.method === "PUT") {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      objects.set(path, { body: Buffer.concat(chunks), type: request.headers["content-type"] });
+      response.writeHead(200, { ETag: '"test"' }).end();
+    } else if (request.method === "DELETE") {
+      objects.delete(path);
+      response.writeHead(204).end();
+    } else {
+      response.writeHead(404).end();
+    }
+  });
   // Dedicated build, configuration and database: preserve the running dev server.
   const databasePath = new URL(`../../.next/auth-smoke-${randomBytes(6).toString("hex")}.db`, import.meta.url);
   const fixtureDir = resolve(projectRoot, ".next", `auth-smoke-app-${randomBytes(6).toString("hex")}`);
@@ -50,6 +66,7 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
   const passwordHash = await hashPassword(password);
   await store.create(email, passwordHash);
   await store.create(regularEmail, passwordHash);
+  await new Promise((resolve) => r2.listen(0, "127.0.0.1", resolve));
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", fixtureDir, "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: projectRoot,
     env: {
@@ -60,6 +77,12 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
       ADMIN_EMAILS: email,
       AUTH_SESSION_SECRET: randomBytes(32).toString("base64url"),
       NEXT_TELEMETRY_DISABLED: "1",
+      R2_ACCOUNT_ID: "test",
+      R2_ACCESS_KEY_ID: "test",
+      R2_SECRET_ACCESS_KEY: "test",
+      R2_BUCKET_NAME: "test-bucket",
+      R2_ENDPOINT: `http://127.0.0.1:${r2.address().port}`,
+      R2_PUBLIC_URL: "https://images.example.invalid",
     },
     stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
   });
@@ -193,6 +216,60 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.ok(editHtml.includes('value="123456.78"'));
     assert.ok(editHtml.includes('value="Rua das Flores"'));
     assert.ok(editHtml.includes("Salvar alterações"));
+    assert.ok(editHtml.includes("Imagens do imóvel"));
+
+    const imageApi = `${base}/api/admin/imoveis/${id}/imagens`;
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=", "base64");
+    function postImage(bytes = png, session = cookie, origin = base, endpoint = imageApi) {
+      const body = new FormData();
+      body.set("imagem", new Blob([bytes], { type: "image/png" }), "foto.png");
+      return fetch(endpoint, { method: "POST", headers: { cookie: session, origin }, body });
+    }
+    function patchImage(imageId, action, endpoint = imageApi) {
+      return fetch(endpoint, {
+        method: "PATCH",
+        headers: { cookie, origin: base, "content-type": "application/json" },
+        body: JSON.stringify({ imageId, action }),
+      });
+    }
+    assert.equal((await postImage(png, "")).status, 401);
+    assert.equal((await postImage(png, cookie, "https://attacker.invalid")).status, 403);
+    assert.equal((await postImage(Buffer.from("not an image"))).status, 400);
+    assert.equal((await postImage(png, cookie, base, `${base}/api/admin/imoveis/999999/imagens`)).status, 404);
+    assert.equal(objects.size, 0);
+
+    const firstUpload = await postImage();
+    assert.equal(firstUpload.status, 201, await firstUpload.clone().text());
+    const { images: [first] } = await firstUpload.json();
+    assert.equal(first.principal, true);
+    assert.equal(first.ordem, 1);
+    assert.match(first.storage_key, new RegExp(`^imoveis/${id}/[a-f0-9-]+\\.png$`));
+    assert.equal(first.url, `https://images.example.invalid/${first.storage_key}`);
+    assert.deepEqual(objects.get(`/test-bucket/${first.storage_key}`), { body: png, type: "image/png" });
+
+    const secondUpload = await postImage();
+    assert.equal(secondUpload.status, 201, await secondUpload.clone().text());
+    const { images: [, second] } = await secondUpload.json();
+    assert.equal(second.principal, false);
+    assert.equal(second.ordem, 2);
+    const otherApi = `${base}/api/admin/imoveis/${minimalId}/imagens`;
+    assert.equal((await patchImage(second.id, "principal", otherApi)).status, 404);
+    const principalResponse = await patchImage(second.id, "principal");
+    assert.equal(principalResponse.status, 200, await principalResponse.clone().text());
+    assert.deepEqual((await principalResponse.json()).images.map((image) => image.principal), [false, true]);
+    const reorderResponse = await patchImage(second.id, "up");
+    assert.equal(reorderResponse.status, 200, await reorderResponse.clone().text());
+    assert.deepEqual((await reorderResponse.json()).images.map((image) => image.id), [second.id, first.id]);
+    assert.deepEqual((await (await fetch(imageApi, { headers: { cookie } })).json()).images.map((image) => image.ordem), [1, 2]);
+    assert.equal((await (await fetch(otherApi, { headers: { cookie } })).json()).images.length, 0);
+
+    await db.execute("CREATE TRIGGER reject_image BEFORE INSERT ON imagens_imoveis BEGIN SELECT RAISE(ABORT, 'test failure'); END");
+    assert.equal((await postImage()).status, 500);
+    await db.execute("DROP TRIGGER reject_image");
+    assert.equal(objects.size, 2, "A failed database insert must clean up its storage object");
+    const imagePage = await (await fetch(`${base}${editPath}`, { headers: { cookie } })).text();
+    assert.ok(imagePage.includes(second.url));
+    assert.ok(imagePage.includes(first.url));
 
     async function putProperty(overrides = {}, session = cookie, origin = base, propertyId = id) {
       const body = new FormData();
@@ -225,8 +302,9 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.equal(await store.resetPassword((await store.findByEmail(email)).id, await hashPassword(randomBytes(24).toString("base64url"))), true);
     assert.equal((await fetch(`${base}/admin/imoveis`, { headers: { cookie }, redirect: "manual" })).status, 303);
     const tables = await db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
-    assert.deepEqual(tables.rows.map((row) => row.name).sort(), ["imoveis", "tipos_imoveis", "usuarios"]);
+    assert.deepEqual(tables.rows.map((row) => row.name).sort(), ["imagens_imoveis", "imoveis", "tipos_imoveis", "usuarios"]);
   } finally {
+    await new Promise((resolve) => r2.close(resolve));
     if (child.pid && child.exitCode === null && child.signalCode === null) {
       const closed = new Promise((resolve) => child.once("close", resolve));
       if (process.platform === "win32") {

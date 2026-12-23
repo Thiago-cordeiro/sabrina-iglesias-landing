@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ComponentPropsWithoutRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import styles from "@/styles/admin.module.css";
-import type { AdminProperty, PropertyType } from "../property.types";
+import type { AdminProperty, PropertyImage, PropertyType } from "../property.types";
 import { lookupCep, type PropertyAddress } from "../cep.service";
 import PropertyIcon from "./property-icon";
+import PropertyImageGallery from "./property-image-gallery";
 
 const amenities = [
   { name: "tem_piscina", label: "Piscina" },
@@ -45,11 +47,17 @@ function PropertyInput({ label, name, ...props }: ComponentPropsWithoutRef<"inpu
   );
 }
 
-export default function PropertyForm({ types, property }: { types: PropertyType[]; property?: AdminProperty }) {
+export default function PropertyForm({ types, property, initialImages }: {
+  types: PropertyType[];
+  property?: AdminProperty;
+  initialImages?: PropertyImage[] | null;
+}) {
   const router = useRouter();
   const endpoint = property ? `/api/admin/imoveis/${property.id}` : "/api/admin/imoveis";
   const [preview, setPreview] = useState<FormData | null>(() => initialPreview(property));
   const [pending, setPending] = useState(false);
+  const [images, setImages] = useState<PropertyImage[] | null>(initialImages ?? null);
+  const [imagesPending, setImagesPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; message: string } | null>(null);
   const [cep, setCep] = useState("");
   const [address, setAddress] = useState(() => initialAddress(property));
@@ -66,6 +74,7 @@ export default function PropertyForm({ types, property }: { types: PropertyType[
   const propertyType = types.find((type) => String(type.id) === value("tipo_id"));
   const selectedAmenities = amenities.filter(({ name }) => preview?.has(name));
   const active = preview === null || preview.has("ativo");
+  const cover = images?.find((image) => image.principal) ?? images?.[0];
 
   function cancelCepLookup() {
     cepRequest.current?.abort();
@@ -124,7 +133,7 @@ export default function PropertyForm({ types, property }: { types: PropertyType[
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || searchingCep) return;
+    if (pending || searchingCep || imagesPending) return;
     const data = new FormData(event.currentTarget);
     setFeedback(null);
     setPending(true);
@@ -136,7 +145,12 @@ export default function PropertyForm({ types, property }: { types: PropertyType[
         setFeedback({ error: true, message: result.error ?? "Não foi possível salvar o imóvel." });
         return;
       }
-      router.replace(`/admin/imoveis?salvo=${property ? "editado" : "criado"}`);
+      if (property) {
+        router.replace("/admin/imoveis?salvo=editado");
+      } else {
+        const { id }: { id: string } = await response.json();
+        router.replace(`/admin/imoveis/${id}/editar?salvo=criado#imagens`);
+      }
       router.refresh();
     } catch {
       setFeedback({ error: true, message: "Não foi possível concluir a solicitação. Verifique sua conexão." });
@@ -241,12 +255,22 @@ export default function PropertyForm({ types, property }: { types: PropertyType[
             ))}
           </div>
         </section>
+        {property ? (
+          <PropertyImageGallery propertyId={property.id} images={images} onImagesChange={setImages} onBusyChange={setImagesPending} />
+        ) : (
+          <section className={styles.panel} aria-labelledby="images-title">
+            <div className={styles.panelHeading}>
+              <span className={styles.step}>04</span>
+              <div><h2 id="images-title">Imagens do imóvel</h2><p>Salve o empreendimento para adicionar as fotos à galeria.</p></div>
+            </div>
+          </section>
+        )}
         <div className={styles.formActions}>
           <span>* Campos obrigatórios</span>
           <div>
             <button type="reset" className={styles.secondaryButton}>{property ? "Restaurar" : "Limpar"}</button>
-            <button type="submit" className={styles.primaryButton} disabled={!types.length || pending || searchingCep}>
-              {pending ? "Salvando…" : property ? "Salvar alterações" : "Salvar imóvel"} <span aria-hidden="true">→</span>
+            <button type="submit" className={styles.primaryButton} disabled={!types.length || pending || searchingCep || imagesPending}>
+              {pending ? "Salvando…" : property ? "Salvar alterações" : "Salvar e adicionar imagens"} <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
@@ -256,7 +280,9 @@ export default function PropertyForm({ types, property }: { types: PropertyType[
         <div className={styles.previewHeading}><h2 id="preview-title">Prévia do imóvel</h2><span>EM TEMPO REAL</span></div>
         <article className={styles.previewCard}>
           <div className={styles.previewImage}>
-            <div className={styles.previewPlaceholder}><span>Imagem do imóvel<br />Disponível em breve.</span></div>
+            {cover ? <Image src={cover.url} alt="Imagem principal do imóvel" fill unoptimized /> : (
+              <div className={styles.previewPlaceholder}><span>Imagem do imóvel<br />Nenhuma foto adicionada.</span></div>
+            )}
             <span className={styles.previewStatus}>{active ? "Ativo" : "Inativo"}</span>
           </div>
           <div className={styles.previewBody}>

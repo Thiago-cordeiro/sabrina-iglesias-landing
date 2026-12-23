@@ -4,11 +4,15 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/modules/auth/auth.service";
 import PropertyEditor from "@/modules/properties/components/property-editor";
 import { getProperty, listPropertyTypes } from "@/modules/properties/property.service";
+import { listPropertyImages } from "@/modules/properties/property-image.service";
 import styles from "@/styles/admin.module.css";
 
 export const metadata: Metadata = { title: "Editar empreendimento" };
 
-export default async function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditPropertyPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdmin();
   const { id } = await params;
   const data = await Promise.all([getProperty(id), listPropertyTypes().catch(() => null)]).catch(() => null);
@@ -24,5 +28,6 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
   const [property, types] = data;
   if (!property) notFound();
 
-  return <PropertyEditor key={property.id} types={types} property={property} />;
+  const [images, query] = await Promise.all([listPropertyImages(id).catch(() => null), searchParams]);
+  return <PropertyEditor key={property.id} types={types} property={property} images={images} created={query.salvo === "criado"} />;
 }

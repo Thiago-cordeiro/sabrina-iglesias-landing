@@ -1,12 +1,14 @@
 import Link from "next/link";
 import styles from "@/styles/admin.module.css";
-import type { AdminProperty, PropertyType } from "../property.types";
+import type { AdminProperty, PropertyImage, PropertyType } from "../property.types";
 import PropertyForm from "./property-form";
 import listingStyles from "./property-admin-listing.module.css";
 
-export default function PropertyEditor({ types, property }: {
+export default function PropertyEditor({ types, property, images, created }: {
   types: PropertyType[] | null;
   property?: AdminProperty;
+  images?: PropertyImage[] | null;
+  created?: boolean;
 }) {
   return (
     <>
@@ -22,12 +24,9 @@ export default function PropertyEditor({ types, property }: {
         </div>
         <Link href="/admin/imoveis" className={styles.secondaryButton}>Voltar à listagem</Link>
       </div>
-      <div className={styles.demoBanner}>
-        <span className={styles.infoIcon} aria-hidden="true">i</span>
-        <p>As imagens poderão ser adicionadas em uma próxima etapa.</p>
-      </div>
+      {created && <p role="status" className={styles.success}>Empreendimento cadastrado com sucesso! Adicione as imagens na galeria.</p>}
       {!types?.length && <p role="alert" className={styles.error}>{types ? "Cadastre pelo menos um tipo de imóvel para continuar." : "Não foi possível carregar os tipos de imóvel. Recarregue a página."}</p>}
-      <PropertyForm types={types ?? []} property={property} />
+      <PropertyForm types={types ?? []} property={property} initialImages={images} />
     </>
   );
 }

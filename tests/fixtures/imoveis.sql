@@ -28,3 +28,14 @@ CREATE TABLE imoveis (
   criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE imagens_imoveis (
+  id INTEGER PRIMARY KEY,
+  imovel_id INTEGER NOT NULL REFERENCES imoveis(id),
+  storage_key TEXT NOT NULL UNIQUE,
+  ordem INTEGER NOT NULL DEFAULT 0,
+  principal INTEGER NOT NULL DEFAULT 0 CHECK (principal IN (0, 1)),
+  criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX imagem_principal_por_imovel ON imagens_imoveis(imovel_id) WHERE principal = 1;

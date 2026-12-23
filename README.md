@@ -38,7 +38,7 @@ tests/
 └── fixtures/                  Esquema SQL usado pelos testes
 ```
 
-O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O painel cadastra imóveis no Turso, usando as tabelas `imoveis` e `tipos_imoveis` existentes.
+O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O painel cadastra imóveis e imagens no Turso, usando as tabelas `imoveis`, `tipos_imoveis` e `imagens_imoveis` existentes.
 
 ## Administração de imóveis
 
@@ -49,6 +49,8 @@ O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O 
 - O banco preenche `id`, `criado_em` e `atualizado_em` automaticamente. Descrição, rua, número, andar e pavimentos são opcionais.
 - O CEP é consultado pelo ViaCEP no formulário para preencher cidade, bairro e rua. Apenas o endereço é enviado ao cadastro.
 - A API devolve `201` no cadastro e `200` na edição, com o ID do imóvel, ou uma mensagem de erro. O envio usa dados de formulário (`FormData`).
+- Depois do cadastro, o painel abre a galeria na edição do imóvel. As fotos JPG, PNG e WebP (até 10 MB cada) são enviadas ao Cloudflare R2 e vinculadas ao imóvel em `imagens_imoveis`. A primeira foto recebe a marcação de principal automaticamente; é possível alterar a principal e a ordem na galeria.
+- A rota `/api/admin/imoveis/[id]/imagens` lista (`GET`), adiciona (`POST`) e atualiza (`PATCH`) as imagens. As credenciais do bucket ficam no servidor. `R2_PUBLIC_URL` deve apontar para o endereço público de leitura dos objetos.
 
 ## Comandos
 

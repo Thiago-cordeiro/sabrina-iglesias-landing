@@ -46,6 +46,14 @@ export type NewProperty = {
 
 export type AdminProperty = NewProperty & { id: string };
 
+export type PropertyImage = {
+  id: string;
+  storage_key: string;
+  ordem: number;
+  principal: boolean;
+  url: string;
+};
+
 export type PropertySummary = Pick<AdminProperty,
   "id" | "tipo_id" | "nome" | "cidade" | "bairro" | "metros_quadrados" |
   "vagas_garagem" | "quartos" | "banheiros" | "valor_centavos" | "ativo"
