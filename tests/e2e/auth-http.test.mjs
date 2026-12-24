@@ -214,7 +214,8 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     const editPage = await fetch(`${base}${editPath}`, { headers: { cookie } });
     assert.equal(editPage.status, 200);
     const editHtml = await editPage.text();
-    assert.ok(editHtml.includes("Editar empreendimento"));
+    const editHeading = /<h1>([^<]*)<\/h1>/.exec(editHtml)?.[1] ?? "";
+    assert.equal(decode(editHeading), `Editar "${property.nome}"`);
     assert.ok(editHtml.includes('value="123456.78"'));
     assert.ok(editHtml.includes('value="Rua das Flores"'));
     assert.match(editHtml, /Avançar/);

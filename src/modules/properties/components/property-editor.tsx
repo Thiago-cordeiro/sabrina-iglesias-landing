@@ -18,8 +18,8 @@ export default function PropertyEditor({ types, property, images }: {
       </div>
       <div className={`${styles.pageHeading} ${listingStyles.heading}`}>
         <div>
-          <h1>{property ? "Editar empreendimento" : "Novo empreendimento"}</h1>
-          <p>{property ? property.nome : "Cadastre as informações do imóvel no seu portfólio."}</p>
+          <h1>{property ? `Editar ${property.nome}` : "Novo empreendimento"}</h1>
+          {!property && <p>Cadastre as informações do imóvel no seu portfólio.</p>}
         </div>
         <Link href="/admin/imoveis" className={styles.secondaryButton}>Voltar à listagem</Link>
       </div>
