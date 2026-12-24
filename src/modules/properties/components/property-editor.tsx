@@ -26,7 +26,7 @@ export default function PropertyEditor({ types, property, images, created }: {
       </div>
       {created && <p role="status" className={styles.success}>Empreendimento cadastrado com sucesso! Adicione as imagens na galeria.</p>}
       {!types?.length && <p role="alert" className={styles.error}>{types ? "Cadastre pelo menos um tipo de imóvel para continuar." : "Não foi possível carregar os tipos de imóvel. Recarregue a página."}</p>}
-      <PropertyForm types={types ?? []} property={property} initialImages={images} />
+      <PropertyForm types={types ?? []} property={property} initialImages={images} startWithImages={created} />
     </>
   );
 }

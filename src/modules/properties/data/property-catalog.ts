@@ -1,7 +1,13 @@
-import type { Property } from "../property.types";
+import type { Property, PropertyPhoto } from "../property.types";
+
+const illustrativePhotos: PropertyPhoto[] = [
+  { src: "/images/luxury-villa.webp", alt: "Fachada de uma villa contemporânea com jardim tropical." },
+  { src: "/images/about-interior.webp", alt: "Living de tons naturais com uma ampla vista para o mar." },
+  { src: "/images/about-pool.webp", alt: "Piscina de borda infinita voltada para o oceano." },
+];
 
 // Catálogo ilustrativo para apresentação. Substituir pelos dados oficiais.
-export const propertyCatalog: Property[] = [
+const catalog: Property[] = [
   {
     id: "villa-horizonte",
     name: "Villa Horizonte",
@@ -243,3 +249,8 @@ export const propertyCatalog: Property[] = [
     status: "Em construção"
   }
 ];
+
+export const propertyCatalog = catalog.map((property) => ({
+  ...property,
+  gallery: illustrativePhotos.filter((photo) => photo.src !== property.image),
+}));

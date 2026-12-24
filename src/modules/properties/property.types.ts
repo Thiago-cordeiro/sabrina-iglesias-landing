@@ -1,8 +1,11 @@
+export type PropertyPhoto = { src: string; alt: string };
+
 export type Property = {
   id: string;
   name: string;
   image: string;
   alt: string;
+  gallery?: PropertyPhoto[];
   description: string;
   features: string[];
   city: string;

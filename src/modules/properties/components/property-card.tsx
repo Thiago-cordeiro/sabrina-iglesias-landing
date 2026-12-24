@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useId, useRef } from "react";
 import type { Property } from "../property.types";
+import PropertyCardCarousel from "./property-card-carousel";
 import PropertyIcon from "./property-icon";
 import styles from "./property-card.module.css";
 
@@ -13,13 +14,11 @@ export default function PropertyCard({ property }: { property: Property }) {
   const titleId = useId();
   const price = property.price == null ? "Sob consulta" : currencyFormatter.format(property.price);
   const priceLabel = property.price != null && property.priceIsIllustrative ? "Valor ilustrativo" : "Valor do imóvel";
+  const photos = [{ src: property.image, alt: property.alt }, ...(property.gallery ?? [])];
 
   return (
     <article className={styles.card}>
-      <button className={styles.imageButton} onClick={() => dialogRef.current?.showModal()} aria-label={`Ver detalhes de ${property.name}`} aria-haspopup="dialog">
-        <Image src={property.image} alt={property.alt} fill sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1000px) 46vw, 420px" className={styles.image} />
-        <span className={styles.imageLabel}>Conheça o empreendimento</span>
-      </button>
+      <PropertyCardCarousel photos={photos} name={property.name} onOpen={() => dialogRef.current?.showModal()} />
       <div className={styles.body}>
         <p className={styles.type}>{property.type}</p>
         <h3><button onClick={() => dialogRef.current?.showModal()} aria-haspopup="dialog">{property.name}</button></h3>

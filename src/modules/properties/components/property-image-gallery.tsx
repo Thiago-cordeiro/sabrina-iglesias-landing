@@ -76,7 +76,6 @@ export default function PropertyImageGallery({ propertyId, images, onImagesChang
   return (
     <section id="imagens" className={styles.panel} aria-labelledby="images-title" aria-busy={busy}>
       <div className={styles.panelHeading}>
-        <span className={styles.step}>04</span>
         <div><h2 id="images-title">Imagens do imóvel</h2><p>Adicione fotos, defina a imagem principal e organize a galeria.</p></div>
       </div>
       {images === null ? (

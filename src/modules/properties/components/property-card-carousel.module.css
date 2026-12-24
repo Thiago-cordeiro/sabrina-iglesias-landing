@@ -1,0 +1,143 @@
+.gallery {
+  position: relative;
+  min-width: 0;
+}
+
+.imageButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 4.5;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  background: #e8eef7;
+  cursor: pointer;
+  text-align: left;
+  touch-action: pan-y;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  perspective: 1050px;
+  pointer-events: none;
+  user-select: none;
+  --turn: 90deg;
+}
+
+.stage[data-direction="-1"] { --turn: -90deg; }
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  backface-visibility: hidden;
+  --depth: 50cqw;
+}
+
+.face[data-pose="current"], .face[data-pose="incoming"] { visibility: visible; }
+.face[data-pose="incoming"] { animation: cubeIn .75s cubic-bezier(.22, .68, .22, 1) both; z-index: 2; }
+.face[data-pose="outgoing"] { animation: cubeOut .75s cubic-bezier(.22, .68, .22, 1) both; z-index: 1; }
+
+@keyframes cubeIn {
+  0% { transform: translateZ(calc(-1 * var(--depth))) rotateY(var(--turn)) translateZ(var(--depth)); filter: brightness(.65); }
+  100% { transform: translateZ(0) rotateY(0); filter: brightness(1); }
+}
+
+@keyframes cubeOut {
+  0% { visibility: visible; transform: translateZ(0) rotateY(0); filter: brightness(1); }
+  99% { visibility: visible; }
+  100% { visibility: hidden; transform: translateZ(calc(-1 * var(--depth))) rotateY(calc(-1 * var(--turn))) translateZ(var(--depth)); filter: brightness(.65); }
+}
+
+.image { object-fit: cover; }
+
+.imageLabel {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  padding: 36px 22px 20px;
+  background: linear-gradient(transparent, #0f2342c4);
+  color: white;
+  font: 500 .875rem var(--font-geist-sans), sans-serif;
+}
+
+.gallery[data-multiple="true"] .imageLabel { padding-bottom: 39px; }
+
+.controls {
+  position: absolute;
+  z-index: 4;
+  inset: auto 22px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bars { display: flex; flex: 1; gap: 6px; }
+
+.bar, .pause {
+  display: grid;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: white;
+}
+
+.bar { flex: 1; height: 24px; }
+
+.track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff55;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: white;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.fill[data-progress="complete"] { transform: scaleX(1); }
+.fill[data-progress="active"] { animation: progress 5s linear forwards; animation-play-state: paused; }
+.gallery[data-playing="true"] .fill[data-progress="active"] { animation-play-state: running; }
+.gallery:has(.imageButton:focus-visible, .bar:focus-visible) .fill[data-progress="active"] { animation-play-state: paused; }
+
+@keyframes progress { to { transform: scaleX(1); } }
+
+.pause {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+}
+
+.pause span { width: 9px; height: 10px; border-inline: 2px solid currentColor; }
+.pause[data-paused="true"] span { width: 0; height: 0; border: 5px solid transparent; border-left: 8px solid currentColor; border-right: 0; }
+.gallery .bar:focus-visible, .gallery .pause:focus-visible { outline-color: white; outline-offset: 0; border-radius: 4px; }
+
+@media (hover: hover) {
+  .bar:hover .track { background: #ffffff99; }
+}
+
+@media (max-width: 640px) {
+  .imageButton { aspect-ratio: 4 / 3.8; border-radius: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face[data-pose="incoming"] { animation: none; }
+  .face[data-pose="outgoing"] { animation: none; visibility: hidden; }
+  .fill[data-progress="active"] { animation: none; transform: scaleX(1); }
+  .pause { display: none; }
+}
