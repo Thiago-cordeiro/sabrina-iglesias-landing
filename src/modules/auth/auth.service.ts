@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getDb } from "@/lib/db";
 import { createUserStore, isAdminEmail } from "./auth.repository.mjs";
 import { SESSION_COOKIE_NAME, sessionMatchesUser, verifySessionToken } from "./tokens.mjs";
@@ -17,6 +18,7 @@ export async function authenticateAdminToken(token: string | undefined) {
 
 // React cache only deduplicates within this render, never between requests/users.
 export const getCurrentAdmin = cache(async () => {
+  await connection();
   return authenticateAdminToken((await cookies()).get(SESSION_COOKIE_NAME)?.value);
 });
 
