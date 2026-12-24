@@ -68,13 +68,13 @@
 
 .advertiseButton {
   display: inline-flex;
-  min-height: 48px;
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
   margin-top: 32px;
   border: 1px solid #fff;
   border-radius: 8px;
-  padding: 12px 24px;
+  padding: 6px 24px;
   background: #fff;
   color: var(--authority-background);
   font-size: .875rem;

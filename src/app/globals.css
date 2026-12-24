@@ -13,6 +13,8 @@
   --color-on-dark-muted: #cbdcf1;
   --color-on-dark-subtle: #a8bfdd;
 
+  --control-height: 36px;
+
   color-scheme: light;
   background: #fff;
   color: var(--color-ink);
@@ -88,12 +90,12 @@ a:focus-visible {
 
 .button {
   display: inline-flex;
-  min-height: 48px;
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-brand);
   border-radius: 8px;
-  padding: 12px 24px;
+  padding: 6px 24px;
   background: var(--color-brand);
   color: #fff;
   font-size: .875rem;

@@ -20,7 +20,7 @@
 .quoteIcon { display: block; width: 56px; height: auto; color: #a8b8cc; }
 .intro h3 { margin: 28px 0 24px; font-size: clamp(1.5rem, 2.1vw, 1.875rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.25; }
 .controls { display: flex; align-items: center; gap: 4px; max-width: 180px; }
-.controls button { display: grid; flex: 0 0 44px; height: 44px; place-items: center; border: 0; border-radius: 50%; padding: 0; background: transparent; color: var(--color-ink); cursor: pointer; transition: background .2s, color .2s; }
+.controls button { display: grid; flex: 0 0 var(--control-height); height: var(--control-height); place-items: center; border: 0; border-radius: 50%; padding: 0; background: transparent; color: var(--color-ink); cursor: pointer; transition: background .2s, color .2s; }
 .controls button:hover:not(:disabled) { background: var(--color-surface); color: var(--color-brand); }
 .controls button:disabled { color: #a8b8cc; cursor: default; }
 .controls button:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
@@ -59,7 +59,6 @@
   .intro h3 { margin: 0; font-size: 1.25rem; line-height: 1.4; }
   .intro h3 br { display: none; }
   .controls { width: 116px; }
-  .controls button { flex-basis: 36px; height: 44px; }
   .track { gap: 16px; }
   .review { flex-basis: 88%; min-width: 0; }
   .bubble { min-height: 280px; padding: 24px; }
