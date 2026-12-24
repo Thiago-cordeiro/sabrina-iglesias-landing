@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   try {
     const id = await createProperty(form);
-    return Response.json({ id }, { status: 201 });
+    return Response.json({ id, message: "Empreendimento cadastrado com sucesso!" }, { status: 201 });
   } catch (error) {
     if (error instanceof PropertyError) {
       return Response.json({ error: error.message }, { status: error.status });

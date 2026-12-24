@@ -16,7 +16,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   try {
     const { id } = await params;
     const updatedId = await updateProperty(id, form);
-    return Response.json({ id: updatedId });
+    return Response.json({ id: updatedId, message: "Empreendimento atualizado com sucesso!" });
   } catch (error) {
     if (error instanceof PropertyError) {
       return Response.json({ error: error.message }, { status: error.status });

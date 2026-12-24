@@ -8,7 +8,9 @@ export async function findPropertyTypes(): Promise<PropertyType[]> {
   return rows.map((row) => ({ id: Number(row.id), nome: String(row.nome) }));
 }
 
-function mapSummary(row: Row): PropertySummary {
+type StoredPropertySummary = Omit<PropertySummary, "photos"> & { imageKeys: string[] };
+
+function mapSummary(row: Row): StoredPropertySummary {
   return {
     id: String(row.id),
     tipo_id: Number(row.tipo_id),
@@ -22,26 +24,38 @@ function mapSummary(row: Row): PropertySummary {
     banheiros: Number(row.banheiros),
     valor_centavos: Number(row.valor_centavos),
     ativo: Number(row.ativo) === 1,
+    imageKeys: [],
   };
 }
 
-export async function findProperties(filters: PropertyFilters): Promise<PropertySummary[]> {
+export async function findProperties(filters: PropertyFilters): Promise<StoredPropertySummary[]> {
   const { rows } = await getDb().execute({
     sql: `SELECT CAST(i.id AS TEXT) AS id, i.tipo_id, t.nome AS tipo_nome, i.nome,
       i.cidade, i.bairro, i.metros_quadrados, i.vagas_garagem, i.quartos,
-      i.banheiros, i.valor_centavos, i.ativo
+      i.banheiros, i.valor_centavos, i.ativo, img.storage_key AS image_key
       FROM imoveis i JOIN tipos_imoveis t ON t.id = i.tipo_id
+      LEFT JOIN imagens_imoveis img ON img.imovel_id = i.id
       WHERE (? = '' OR instr(lower(i.nome || ' ' || i.cidade || ' ' || i.bairro), lower(?)) > 0)
         AND (? = '' OR i.tipo_id = ?)
         AND (? IS NULL OR i.ativo = ?)
-      ORDER BY i.atualizado_em DESC, i.id DESC`,
+      ORDER BY i.atualizado_em DESC, i.id DESC, img.principal DESC, img.ordem, img.id`,
     args: [
       filters.busca, filters.busca, filters.tipo, filters.tipo,
       filters.situacao === "" ? null : Number(filters.situacao === "ativo"),
       filters.situacao === "" ? null : Number(filters.situacao === "ativo"),
     ],
   });
-  return rows.map(mapSummary);
+  const properties = new Map<string, StoredPropertySummary>();
+  for (const row of rows) {
+    const id = String(row.id);
+    let property = properties.get(id);
+    if (!property) {
+      property = mapSummary(row);
+      properties.set(id, property);
+    }
+    if (typeof row.image_key === "string") property.imageKeys.push(row.image_key);
+  }
+  return [...properties.values()];
 }
 
 export async function findPropertyById(id: string): Promise<AdminProperty | null> {

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ComponentPropsWithoutRef } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import styles from "@/styles/admin.module.css";
-import Stepper, { StepperCheck } from "@/components/ui/stepper";
+import Stepper from "@/components/ui/stepper";
+import StatusMark, { type StatusMarkStatus } from "@/components/ui/status-mark";
+import { useToast } from "@/components/ui/toast-provider";
 import type { AdminProperty, PropertyImage, PropertyType } from "../property.types";
 import { lookupCep, type PropertyAddress } from "../cep.service";
 import PropertyIcon from "./property-icon";
+import PropertyCard from "./property-card";
 import PropertyImageGallery from "./property-image-gallery";
 
 const amenities = [
@@ -50,25 +52,40 @@ function PropertyInput({ label, name, ...props }: ComponentPropsWithoutRef<"inpu
 
 const lastStep = 4;
 
-export default function PropertyForm({ types, property, initialImages, startWithImages }: {
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function hasImagesHash() {
+  return window.location.hash === "#imagens";
+}
+
+export default function PropertyForm({ types, property, initialImages }: {
   types: PropertyType[];
   property?: AdminProperty;
   initialImages?: PropertyImage[] | null;
-  startWithImages?: boolean;
 }) {
   const router = useRouter();
-  const endpoint = property ? `/api/admin/imoveis/${property.id}` : "/api/admin/imoveis";
+  const notify = useToast();
+  const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(null);
+  const propertyId = property?.id ?? createdPropertyId;
+  const endpoint = propertyId ? `/api/admin/imoveis/${propertyId}` : "/api/admin/imoveis";
   const [preview, setPreview] = useState<FormData | null>(() => initialPreview(property));
-  const [pending, setPending] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<Exclude<StatusMarkStatus, "cancelled">>("pending");
+  const pending = saveStatus !== "pending";
   const [images, setImages] = useState<PropertyImage[] | null>(initialImages ?? null);
   const [imagesPending, setImagesPending] = useState(false);
-  const [feedback, setFeedback] = useState<{ error: boolean; message: string } | null>(null);
-  const [step, setStep] = useState(startWithImages ? lastStep : 1);
+  const [selectedStep, setStep] = useState<number | null>(null);
+  const hasImagesFragment = useSyncExternalStore(subscribeToHash, hasImagesHash, () => false);
+  const step = selectedStep ?? (property && hasImagesFragment ? lastStep : 1);
   const [cep, setCep] = useState("");
   const [address, setAddress] = useState(() => initialAddress(property));
   const [searchingCep, setSearchingCep] = useState(false);
   const [cepFeedback, setCepFeedback] = useState<{ error: boolean; message: string } | null>(null);
   const cepRequest = useRef<AbortController | null>(null);
+  const saveRequest = useRef<AbortController | null>(null);
+  const saveFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const invalidField = useRef<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null>(null);
   const previousStep = useRef(step);
@@ -90,13 +107,28 @@ export default function PropertyForm({ types, property, initialImages, startWith
   useEffect(() => () => {
     cepRequest.current?.abort();
     cepRequest.current = null;
+    saveRequest.current?.abort();
+    if (saveFeedbackTimer.current !== null) clearTimeout(saveFeedbackTimer.current);
   }, []);
+
+  const saveLabel = propertyId ? "Salvar alterações" : "Salvar e adicionar imagens";
+  const saveLabels = {
+    pending: saveLabel,
+    running: "Salvando…",
+    done: "Salvo com sucesso!",
+    failed: "Falha ao salvar",
+  };
 
   const value = (name: string) => String(preview?.get(name) ?? "");
   const propertyType = types.find((type) => String(type.id) === value("tipo_id"));
   const selectedAmenities = amenities.filter(({ name }) => preview?.has(name));
   const active = preview === null || preview.has("ativo");
-  const cover = images?.find((image) => image.principal) ?? images?.[0];
+  const photos = [...(images ?? [])].sort((a, b) => Number(b.principal) - Number(a.principal) || a.ordem - b.ordem)
+    .map((image, index) => ({ src: image.url, alt: `Foto ${index + 1} de ${value("nome").trim() || "imóvel"}` }));
+  function numericValue(name: string) {
+    const raw = value(name);
+    return raw && Number.isFinite(Number(raw)) ? Number(raw) : undefined;
+  }
 
   function cancelCepLookup() {
     cepRequest.current?.abort();
@@ -150,7 +182,7 @@ export default function PropertyForm({ types, property, initialImages, startWith
     setAddress(initialAddress(property));
     setCepFeedback(null);
     setPreview(initialPreview(property));
-    setFeedback(null);
+    setSaveStatus("pending");
     setStep(1);
   }
 
@@ -174,41 +206,73 @@ export default function PropertyForm({ types, property, initialImages, startWith
     if (pending || imagesPending || target === step) return;
     if (target > step && (searchingCep || !validateThrough(target - 1))) return;
     setStep(target);
-    setFeedback(null);
+    setSaveStatus("pending");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || searchingCep || imagesPending) return;
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    const saveChanges = property && submitter instanceof HTMLButtonElement && submitter.value === "save";
-    if (step < lastStep && !saveChanges) {
+    if (saveRequest.current || searchingCep || imagesPending) return;
+    if (step < lastStep) {
       changeStep(step + 1);
       return;
     }
     if (!types.length || !validateThrough(lastStep)) return;
     const data = new FormData(event.currentTarget);
-    setFeedback(null);
-    setPending(true);
+    const controller = new AbortController();
+    saveRequest.current = controller;
+    setSaveStatus("running");
+
+    let createdId: string | undefined;
+    let saved = false;
 
     try {
-      const response = await fetch(endpoint, { method: property ? "PUT" : "POST", body: data });
+      const response = await fetch(endpoint, {
+        method: propertyId ? "PUT" : "POST",
+        body: data,
+        signal: controller.signal,
+      });
+      const result: { id?: string; message?: string; error?: string } | null = await response.json().catch(() => null);
+      if (controller.signal.aborted) return;
+
       if (!response.ok) {
-        const result: { error?: string } = await response.json();
-        setFeedback({ error: true, message: result.error ?? "Não foi possível salvar o imóvel." });
+        notify({ variant: "error", title: result?.error ?? "Não foi possível salvar o imóvel." });
+        setSaveStatus("failed");
         return;
       }
-      if (property) {
-        router.replace("/admin/imoveis?salvo=editado");
-      } else {
-        const { id }: { id: string } = await response.json();
-        router.replace(`/admin/imoveis/${id}/editar?salvo=criado#imagens`);
+
+      if (!propertyId) {
+        if (!result?.id) throw new Error("Identificador do imóvel ausente.");
+        createdId = result.id;
+        setCreatedPropertyId(createdId);
+        setImages([]);
       }
-      router.refresh();
+
+      notify({
+        variant: "success",
+        title: result?.message ?? (propertyId ? "Empreendimento atualizado com sucesso!" : "Empreendimento cadastrado com sucesso!"),
+        description: createdId ? "Agora você pode adicionar fotos na galeria." : undefined,
+      });
+      setSaveStatus("done");
+      saved = true;
     } catch {
-      setFeedback({ error: true, message: "Não foi possível concluir a solicitação. Verifique sua conexão." });
+      if (!controller.signal.aborted) {
+        notify({ variant: "error", title: "Não foi possível concluir a solicitação. Verifique sua conexão." });
+        setSaveStatus("failed");
+      }
     } finally {
-      setPending(false);
+      if (!controller.signal.aborted) {
+        saveFeedbackTimer.current = setTimeout(() => {
+          saveRequest.current = null;
+          saveFeedbackTimer.current = null;
+          setSaveStatus("pending");
+
+          if (createdId) {
+            router.replace(`/admin/imoveis/${createdId}/editar#imagens`);
+          } else if (saved) {
+            router.refresh();
+          }
+        }, 1500);
+      }
     }
   }
 
@@ -221,13 +285,13 @@ export default function PropertyForm({ types, property, initialImages, startWith
       noValidate
       onSubmit={handleSubmit}
       onChange={(event) => {
+        if (saveRequest.current) return;
         setPreview(new FormData(event.currentTarget));
-        setFeedback(null);
+        setSaveStatus("pending");
       }}
       onReset={resetForm}
-      aria-busy={pending}
     >
-      <fieldset className={styles.formColumn} disabled={pending}>
+      <fieldset className={styles.formColumn} disabled={pending} aria-busy={saveStatus === "running"}>
         <Stepper
           current={step}
           onStepChange={changeStep}
@@ -329,8 +393,8 @@ export default function PropertyForm({ types, property, initialImages, startWith
             },
             {
               title: "Imagens",
-              content: property ? (
-                <PropertyImageGallery propertyId={property.id} images={images} onImagesChange={setImages} onBusyChange={setImagesPending} />
+              content: propertyId ? (
+                <PropertyImageGallery propertyId={propertyId} images={images} onImagesChange={setImages} onBusyChange={setImagesPending} />
               ) : (
                 <section className={styles.panel} id="imagens" aria-labelledby="images-title">
                   <div className={styles.panelHeading}>
@@ -343,16 +407,31 @@ export default function PropertyForm({ types, property, initialImages, startWith
           footer={(
             <>
               <div className={styles.stepperNavigation}>
-                <button type="button" className={styles.secondaryButton} data-hidden={step === 1 || undefined} disabled={pending || imagesPending || step === 1} onClick={() => changeStep(step - 1)}>
+                <button type="button" className={styles.secondaryButton} disabled={pending || imagesPending || step === 1} onClick={() => changeStep(step - 1)}>
                   <PropertyIcon name="chevron-left" /> Voltar
                 </button>
-                <button type="submit" className={property && step < lastStep ? styles.secondaryButton : styles.primaryButton} disabled={!types.length || pending || searchingCep || imagesPending}>
-                  {step < lastStep ? "Continuar" : pending ? "Salvando…" : property ? "Salvar alterações" : "Salvar e adicionar imagens"}
-                  {step < lastStep ? <PropertyIcon name="chevron-right" /> : <StepperCheck />}
-                </button>
-                {property && step < lastStep && (
-                  <button type="submit" value="save" className={styles.primaryButton} disabled={!types.length || pending || searchingCep || imagesPending}>
-                    {pending ? "Salvando…" : "Salvar alterações"} <StepperCheck />
+                {step < lastStep ? (
+                  <button type="submit" className={styles.primaryButton} disabled={!types.length || pending || searchingCep || imagesPending}>
+                    Avançar <PropertyIcon name="chevron-right" />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    className={styles.primaryButton}
+                    data-save-status={saveStatus}
+                    data-save-label={saveLabel}
+                    aria-label={saveLabels[saveStatus]}
+                    disabled={!types.length || pending || searchingCep || imagesPending}
+                  >
+                    <StatusMark
+                      status={saveStatus}
+                      label={saveLabels[saveStatus]}
+                      size={16}
+                      fontSize={12}
+                      doneColor="#b7f7cf"
+                      errorColor="#ffd1d1"
+                      strike={false}
+                    />
                   </button>
                 )}
               </div>
@@ -363,31 +442,30 @@ export default function PropertyForm({ types, property, initialImages, startWith
             </>
           )}
         />
-        {feedback && <div role={feedback.error ? "alert" : "status"} className={feedback.error ? styles.error : styles.success}>{feedback.message}</div>}
       </fieldset>
+      <span className={styles.saveAnnouncement} role="status">
+        {saveStatus === "running" ? saveLabels.running : ""}
+      </span>
       <aside className={styles.previewColumn} aria-labelledby="preview-title">
         <div className={styles.previewHeading}><h2 id="preview-title">Prévia do imóvel</h2><span>EM TEMPO REAL</span></div>
-        <article className={styles.previewCard}>
-          <div className={styles.previewImage}>
-            {cover ? <Image src={cover.url} alt="Imagem principal do imóvel" fill unoptimized /> : (
-              <div className={styles.previewPlaceholder}><span>Imagem do imóvel<br />Nenhuma foto adicionada.</span></div>
-            )}
-            <span className={styles.previewStatus}>{active ? "Ativo" : "Inativo"}</span>
-          </div>
-          <div className={styles.previewBody}>
-            <span className={styles.propertyType}>{propertyType?.nome ?? "Tipo de imóvel"}</span>
-            <h3>{value("nome").trim() || "Nome do imóvel"}</h3>
-            <p className={styles.previewLocation}><PropertyIcon name="location" />{[address.bairro.trim(), address.cidade.trim()].filter(Boolean).join(", ") || "Bairro, cidade"}</p>
-            {value("valor") && <p>{Number(value("valor")).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
-            <ul className={styles.previewFacts}>
-              <li><PropertyIcon name="bed" />{value("quartos") || "–"} quartos</li>
-              <li><PropertyIcon name="area" />{value("metros_quadrados") ? Number(value("metros_quadrados")).toLocaleString("pt-BR") : "–"} m²</li>
-              <li><PropertyIcon name="car" />{value("vagas_garagem") || "–"} vagas</li>
-            </ul>
-            {value("descricao").trim() && <p className={styles.previewDescription}>{value("descricao")}</p>}
-            {selectedAmenities.length > 0 && <div className={styles.featureTags}>{selectedAmenities.map(({ name, label }) => <span key={name}>{label}</span>)}</div>}
-          </div>
-        </article>
+        <PropertyCard
+          variant="preview"
+          property={{
+            name: value("nome").trim(),
+            type: propertyType?.nome ?? "",
+            neighborhood: address.bairro.trim(),
+            city: address.cidade.trim(),
+            photos,
+            active,
+            price: numericValue("valor"),
+            bedrooms: numericValue("quartos"),
+            area: numericValue("metros_quadrados"),
+            parking: numericValue("vagas_garagem"),
+            bathrooms: numericValue("banheiros"),
+            description: value("descricao").trim(),
+            features: selectedAmenities.map(({ label }) => label),
+          }}
+        />
       </aside>
     </form>
   );

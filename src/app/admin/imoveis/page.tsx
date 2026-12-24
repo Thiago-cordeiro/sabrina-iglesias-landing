@@ -32,8 +32,6 @@ export default async function AdminPropertiesPage({ searchParams }: {
           </Link>
         </div>
       </div>
-      {params.salvo === "criado" && <p role="status" className={styles.success}>Empreendimento cadastrado com sucesso!</p>}
-      {params.salvo === "editado" && <p role="status" className={styles.success}>Empreendimento atualizado com sucesso!</p>}
       {data ? (
         <PropertyAdminListing properties={data[0]} filters={filters} />
       ) : (

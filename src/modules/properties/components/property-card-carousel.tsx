@@ -8,7 +8,7 @@ import styles from "./property-card-carousel.module.css";
 type Props = {
   photos: PropertyPhoto[];
   name: string;
-  onOpen: () => void;
+  onOpen?: () => void;
 };
 
 export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
@@ -19,6 +19,7 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
   const [paused, setPaused] = useState(false);
   const [slide, setSlide] = useState({ current: 0, previous: -1, direction: 1 });
   const multiple = photos.length > 1;
+  const ImageFrame = onOpen ? "button" : "div";
 
   useEffect(() => {
     const gallery = galleryRef.current;
@@ -62,14 +63,14 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
     goTo(slide.current + direction, direction);
   }
 
-  function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
+  function handlePointerDown(event: PointerEvent<HTMLElement>) {
     suppressClick.current = false;
     if (!multiple || !event.isPrimary || event.button !== 0) return;
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
-  function handlePointerUp(event: PointerEvent<HTMLButtonElement>) {
+  function handlePointerUp(event: PointerEvent<HTMLElement>) {
     const start = pointer.current;
     if (!start || start.id !== event.pointerId) return;
     pointer.current = null;
@@ -94,21 +95,21 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
       aria-roledescription="carrossel"
       aria-label={`Fotos de ${name}`}
     >
-      <button
-        type="button"
+      <ImageFrame
+        type={onOpen ? "button" : undefined}
         className={styles.imageButton}
-        onClick={(event) => {
+        onClick={onOpen ? (event) => {
           if (suppressClick.current && event.detail !== 0) {
             suppressClick.current = false;
             return;
           }
           onOpen();
-        }}
+        } : undefined}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { pointer.current = null; }}
-        aria-label={`Ver detalhes de ${name}`}
-        aria-haspopup="dialog"
+        aria-label={onOpen ? `Ver detalhes de ${name}` : undefined}
+        aria-haspopup={onOpen ? "dialog" : undefined}
       >
         <span className={styles.stage} data-direction={slide.direction}>
           {photos.map((photo, index) => {
@@ -121,6 +122,7 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
                   src={photo.src}
                   alt={photo.alt}
                   fill
+                  unoptimized={/^https?:\/\//.test(photo.src)}
                   sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1000px) 46vw, 420px"
                   className={styles.image}
                   draggable={false}
@@ -129,8 +131,8 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
             );
           })}
         </span>
-        <span className={styles.imageLabel}>Conheça o empreendimento</span>
-      </button>
+        {onOpen ? <span className={styles.imageLabel}>Conheça o empreendimento</span> : multiple && <span className={styles.controlsShade} />}
+      </ImageFrame>
       {multiple && (
         <div className={styles.controls}>
           <div className={styles.bars}>

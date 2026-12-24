@@ -85,40 +85,41 @@ export default function PropertyImageGallery({ propertyId, images, onImagesChang
         </div>
       ) : (
         <>
-          <label className={galleryStyles.upload}>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              disabled={busy}
-              onChange={(event) => {
-                addImages(Array.from(event.currentTarget.files ?? []));
-                event.currentTarget.value = "";
-              }}
-            />
-            <span className={galleryStyles.uploadIcon} aria-hidden="true">+</span>
-            <span><strong>Adicionar imagens</strong><small>JPG, PNG ou WebP · até 10 MB por imagem</small></span>
-          </label>
-          {images.length > 0 ? (
-            <ol className={galleryStyles.grid}>
-              {images.map((image, index) => (
-                <li className={galleryStyles.card} key={image.id}>
-                  <div className={galleryStyles.photo}>
-                    <Image src={image.url} alt={`Foto ${index + 1} do imóvel`} fill unoptimized />
-                    {image.principal && <span className={galleryStyles.badge}>Principal</span>}
+          <ol className={galleryStyles.grid}>
+            {images.map((image, index) => (
+              <li className={galleryStyles.card} key={image.id}>
+                <div className={galleryStyles.photo}>
+                  <Image src={image.url} alt={`Foto ${index + 1} do imóvel`} fill unoptimized />
+                  {image.principal && <span className={galleryStyles.badge}>Principal</span>}
+                </div>
+                <div className={galleryStyles.controls}>
+                  <span className={galleryStyles.number}>Foto {index + 1}</span>
+                  <div className={galleryStyles.order}>
+                    <button type="button" disabled={busy || index === 0} onClick={() => updateImage(image.id, "up")} aria-label={`Mover foto ${index + 1} para antes`}>↑</button>
+                    <button type="button" disabled={busy || index === images.length - 1} onClick={() => updateImage(image.id, "down")} aria-label={`Mover foto ${index + 1} para depois`}>↓</button>
                   </div>
-                  <div className={galleryStyles.controls}>
-                    <span className={galleryStyles.number}>Foto {index + 1}</span>
-                    <div className={galleryStyles.order}>
-                      <button type="button" disabled={busy || index === 0} onClick={() => updateImage(image.id, "up")} aria-label={`Mover foto ${index + 1} para antes`}>↑</button>
-                      <button type="button" disabled={busy || index === images.length - 1} onClick={() => updateImage(image.id, "down")} aria-label={`Mover foto ${index + 1} para depois`}>↓</button>
-                    </div>
-                    {!image.principal && <button type="button" className={galleryStyles.principal} disabled={busy} onClick={() => updateImage(image.id, "principal")}>Definir como principal</button>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          ) : <p className={galleryStyles.emptyText}>Nenhuma foto cadastrada para este imóvel.</p>}
+                  {!image.principal && <button type="button" className={galleryStyles.principal} disabled={busy} onClick={() => updateImage(image.id, "principal")}>Definir como principal</button>}
+                </div>
+              </li>
+            ))}
+            <li className={galleryStyles.uploadItem}>
+              <label className={galleryStyles.upload}>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  disabled={busy}
+                  onChange={(event) => {
+                    addImages(Array.from(event.currentTarget.files ?? []));
+                    event.currentTarget.value = "";
+                  }}
+                />
+                <span className={galleryStyles.uploadIcon} aria-hidden="true">+</span>
+                <span><strong>Adicionar imagens</strong><small>JPG, PNG ou WebP · até 10 MB por imagem</small></span>
+              </label>
+            </li>
+          </ol>
+          {images.length === 0 && <p className={galleryStyles.emptyText}>Nenhuma foto cadastrada para este imóvel.</p>}
         </>
       )}
       {busy && <p role="status" className={styles.fieldHint}>{progress || "Atualizando galeria…"}</p>}

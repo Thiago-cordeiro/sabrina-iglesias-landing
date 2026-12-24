@@ -9,9 +9,8 @@ import styles from "@/styles/admin.module.css";
 
 export const metadata: Metadata = { title: "Editar empreendimento" };
 
-export default async function EditPropertyPage({ params, searchParams }: {
+export default async function EditPropertyPage({ params }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdmin();
   const { id } = await params;
@@ -28,6 +27,6 @@ export default async function EditPropertyPage({ params, searchParams }: {
   const [property, types] = data;
   if (!property) notFound();
 
-  const [images, query] = await Promise.all([listPropertyImages(id).catch(() => null), searchParams]);
-  return <PropertyEditor key={property.id} types={types} property={property} images={images} created={query.salvo === "criado"} />;
+  const images = await listPropertyImages(id).catch(() => null);
+  return <PropertyEditor key={property.id} types={types} property={property} images={images} />;
 }

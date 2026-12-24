@@ -144,6 +144,7 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.equal(createPage.status, 200);
     const createHtml = await createPage.text();
     assert.ok(createHtml.includes("Sobrado de teste"));
+    assert.match(createHtml, /<article[^>]*data-variant="preview"/);
     const cepInput = createHtml.match(/<input\b[^>]*\bid="cep"[^>]*>/)?.[0];
     assert.ok(cepInput);
     assert.ok(!cepInput.includes('name="cep"'));
@@ -201,6 +202,7 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     const listing = await (await fetch(`${base}/admin/imoveis`, { headers: { cookie } })).text();
     assert.ok(listing.includes(`/admin/imoveis/${id}/editar`));
     assert.ok(listing.includes(`/admin/imoveis/${minimalId}/editar`));
+    assert.equal((listing.match(/<article[^>]*data-variant="admin"/g) ?? []).length, 2);
     const filteredListing = await (await fetch(`${base}/admin/imoveis?situacao=inativo&tipo=1&busca=Centro`, { headers: { cookie } })).text();
     assert.ok(!filteredListing.includes(`/admin/imoveis/${id}/editar`));
     assert.ok(filteredListing.includes(`/admin/imoveis/${minimalId}/editar`));
@@ -215,7 +217,8 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.ok(editHtml.includes("Editar empreendimento"));
     assert.ok(editHtml.includes('value="123456.78"'));
     assert.ok(editHtml.includes('value="Rua das Flores"'));
-    assert.ok(editHtml.includes("Salvar alterações"));
+    assert.match(editHtml, /Avançar/);
+    assert.doesNotMatch(editHtml, /data-save-label="Salvar alterações"/);
     assert.ok(editHtml.includes("Imagens do imóvel"));
 
     const imageApi = `${base}/api/admin/imoveis/${id}/imagens`;
@@ -293,6 +296,11 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     const refreshedListing = await (await fetch(`${base}/admin/imoveis?busca=atualizado&situacao=inativo`, { headers: { cookie } })).text();
     assert.ok(refreshedListing.includes("Residencial atualizado"));
     assert.ok(refreshedListing.includes(`/admin/imoveis/${id}/editar`));
+    const renderedCards = refreshedListing.match(/<article[^>]*data-variant="admin"[\s\S]*?<\/article>/g) ?? [];
+    assert.equal(renderedCards.length, 1);
+    assert.ok(renderedCards[0].includes(first.url));
+    assert.ok(renderedCards[0].includes(second.url));
+    assert.ok(renderedCards[0].indexOf(second.url) < renderedCards[0].indexOf(first.url));
 
     const logout = await fetch(`${base}/admin/imoveis`, { method: "POST", headers: { cookie, origin: base }, body: actionForm(html), redirect: "manual" });
     assert.equal(logout.status, 303);

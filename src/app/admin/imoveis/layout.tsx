@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { logout } from "@/modules/auth/auth.actions";
+import ToastProvider from "@/components/ui/toast-provider";
 import styles from "@/styles/admin.module.css";
 
 export default function PropertiesLayout({ children }: { children: ReactNode }) {
@@ -20,7 +21,7 @@ export default function PropertiesLayout({ children }: { children: ReactNode }) 
         </nav>
       </header>
       <main className={styles.dashboardMain}>
-        {children}
+        <ToastProvider>{children}</ToastProvider>
         <footer className={styles.adminFooter}><span>HOFIN · Painel administrativo</span></footer>
       </main>
     </div>

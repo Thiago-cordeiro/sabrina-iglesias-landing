@@ -1,7 +1,8 @@
 import "server-only";
+import { getImagePublicUrl } from "@/lib/r2";
 import { getCurrentAdmin, requireAdmin } from "@/modules/auth/auth.service";
 import { findProperties, findPropertyById, findPropertyTypes, insertProperty, updatePropertyById } from "./property.repository";
-import type { NewProperty, PropertyFilters } from "./property.types";
+import type { NewProperty, PropertyFilters, PropertySummary } from "./property.types";
 
 export class PropertyError extends Error {
   constructor(message: string, public readonly status: 400 | 401 | 404 = 400) {
@@ -96,9 +97,13 @@ export function parsePropertyFilters(params: Record<string, string | string[] | 
   };
 }
 
-export async function listProperties(filters: PropertyFilters) {
+export async function listProperties(filters: PropertyFilters): Promise<PropertySummary[]> {
   await requireAdmin();
-  return findProperties(filters);
+  const properties = await findProperties(filters);
+  return properties.map(({ imageKeys, ...property }) => ({
+    ...property,
+    photos: imageKeys.map((key, index) => ({ src: getImagePublicUrl(key), alt: `Foto ${index + 1} de ${property.nome}` })),
+  }));
 }
 
 export async function getProperty(id: string) {

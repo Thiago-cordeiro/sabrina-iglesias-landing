@@ -63,7 +63,13 @@ export default function PropertyListing({ properties }: { properties: Property[]
           <div className={styles.resultCount}><p role="status" aria-live="polite"><strong>{results.length}</strong> {results.length === 1 ? "empreendimento encontrado" : "empreendimentos encontrados"}{filters.search && <> para “{filters.search}”</>}</p>{hasFilters && <button type="button" onClick={clearFilters} className={styles.clear}>Limpar filtros</button>}</div>
           <div className={styles.sort}><label htmlFor="property-sort">Ordenar por</label><select id="property-sort" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Destaques</option><option value="name">Nome: A a Z</option><option value="largest">Maior área</option><option value="smallest">Menor área</option></select></div>
         </div>
-        {results.length ? <div className={styles.grid}>{results.map((property) => <PropertyCard key={property.id} property={property} />)}</div> : <div className={styles.empty}><span><PropertyIcon name="search" /></span><h3>Seu lugar ainda está por aqui.</h3><p>Não encontramos imóveis com esses filtros.<br />Experimente outra busca ou explore todos os empreendimentos.</p><button type="button" className="button" onClick={clearFilters}>Ver todos os empreendimentos</button></div>}
+        {results.length ? (
+          <div className={styles.grid}>
+            {results.map((property) => (
+              <PropertyCard key={property.id} property={{ ...property, photos: [{ src: property.image, alt: property.alt }, ...(property.gallery ?? [])] }} />
+            ))}
+          </div>
+        ) : <div className={styles.empty}><span><PropertyIcon name="search" /></span><h3>Seu lugar ainda está por aqui.</h3><p>Não encontramos imóveis com esses filtros.<br />Experimente outra busca ou explore todos os empreendimentos.</p><button type="button" className="button" onClick={clearFilters}>Ver todos os empreendimentos</button></div>}
       </section>
     </>
   );

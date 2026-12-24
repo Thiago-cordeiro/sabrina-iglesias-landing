@@ -1,11 +1,14 @@
-.upload { position: relative; display: flex; gap: 14px; align-items: center; min-height: 91px; padding: 16px; border: 1px dashed var(--admin-border-strong); border-radius: 8px; background: var(--admin-input); cursor: pointer; }
+.uploadItem { display: grid; min-width: 0; }
+.uploadItem:only-child { grid-column: 1 / -1; }
+.uploadItem:not(:only-child) .upload { flex-direction: column; justify-content: center; text-align: center; }
+.upload { position: relative; display: flex; gap: 14px; align-items: center; min-height: 91px; padding: 16px; border: 1px dashed var(--admin-border-strong); border-radius: 8px; background: var(--admin-form-bg); cursor: pointer; }
 .upload:hover, .upload:focus-within { border-color: var(--admin-accent); background: var(--color-surface); }
 .upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .upload:has(input:disabled) { opacity: .65; cursor: wait; }
 .uploadIcon { display: grid; width: 35px; height: 35px; flex-shrink: 0; place-items: center; border: 1px solid var(--color-border); border-radius: 7px; background: var(--admin-panel); color: var(--admin-accent); font-size: 23px; }
 .upload strong { display: block; color: var(--admin-accent); font-size: 13px; font-weight: 550; }
 .upload small { display: block; margin-top: 6px; color: var(--color-text-subtle); font-size: 11px; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .card { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; }
 .photo { position: relative; aspect-ratio: 4 / 3; background: var(--color-surface); }
 .photo img { object-fit: cover; }
