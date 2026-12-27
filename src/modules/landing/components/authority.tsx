@@ -1,5 +1,6 @@
 import Image from "next/image";
 import AnimatedContent from "@/components/ui/animated-content";
+import CountUp from "@/components/ui/count-up";
 import { whatsappContacts } from "@/config/site";
 import { companyStats } from "../data/company-stats";
 import styles from "./authority.module.css";
@@ -8,7 +9,6 @@ export default function Authority() {
   return (
     <section className={styles.section} aria-labelledby="authority-heading">
       <AnimatedContent className={styles.content} distance={32} duration={0.8} stagger={0.09}>
-        <p className={styles.eyebrow}>A confiança se constrói com histórias.</p>
         <h2 id="authority-heading" className={styles.heading}>
           Conectamos pessoas.<br />Realizamos conquistas.
         </h2>
@@ -16,7 +16,16 @@ export default function Authority() {
           {companyStats.map((stat) => (
             <div key={stat.label} className={styles.stat}>
               <dt className={styles.label}>{stat.label}</dt>
-              <dd className={styles.value}>{stat.value}</dd>
+              <dd className={styles.value}>
+                <CountUp
+                  from={0}
+                  to={stat.value}
+                  suffix={stat.suffix}
+                  trigger="view"
+                  duration={2}
+                  delay={0.15}
+                />
+              </dd>
             </div>
           ))}
         </dl>
@@ -28,7 +37,6 @@ export default function Authority() {
         >
           Anuncie com a gente
         </a>
-        <p className={styles.note}>Números ilustrativos para apresentação.</p>
       </AnimatedContent>
       <AnimatedContent className={styles.imagePanel} distance={0} duration={0.9} initialOpacity={0.35}>
         <Image

@@ -166,6 +166,13 @@
   }
 }
 
+@media (max-width: 640px) {
+  .advertiseButton {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 @media (max-width: 480px) {
   .section {
     margin-bottom: 72px;
@@ -202,10 +209,6 @@
 
   .value {
     font-size: 2.75rem;
-  }
-
-  .advertiseButton {
-    width: 100%;
   }
 
   .imagePanel {

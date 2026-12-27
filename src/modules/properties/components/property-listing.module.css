@@ -50,8 +50,10 @@
   .search { gap: 8px; padding-inline: 12px; }
   .filterRow { grid-template-columns: 1fr; gap: 16px; }
   .field select { font-size: 1rem; }
-  .submit { margin-top: 4px; }
+  .submit { width: 100%; margin-top: 4px; }
   .resultBar { align-items: flex-start; flex-direction: column; gap: 16px; margin-block: 0 20px; }
+  .resultCount { width: 100%; }
+  .clear { width: 100%; }
   .sort { width: 100%; justify-content: space-between; }
   .grid { grid-template-columns: 1fr; gap: 36px; }
 }

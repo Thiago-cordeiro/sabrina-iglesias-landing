@@ -144,3 +144,18 @@
     font-size: clamp(1.875rem, 6.5vw, 3rem);
   }
 }
+
+@media (max-width: 640px) {
+  .details {
+    max-width: none;
+  }
+
+  .details p {
+    max-width: 38ch;
+  }
+
+  .action {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
