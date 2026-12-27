@@ -19,6 +19,13 @@
   margin-inline: auto;
 }
 
+.galleryState {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
 .footer {
   display: flex;
   justify-content: center;

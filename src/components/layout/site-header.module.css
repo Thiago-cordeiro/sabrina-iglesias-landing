@@ -33,7 +33,7 @@
 
 .menuButton { border: 0; }
 .menuButton:hover { background: var(--color-surface); }
-.overlay { color: #fff; }
+.overlay { max-width: none; color: #fff; }
 .overlay .menuButton:hover { background: #ffffff1a; }
 .menuButton:focus-visible,
 .closeButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }

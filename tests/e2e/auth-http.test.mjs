@@ -187,7 +187,7 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.equal(saved.criado_em, saved.atualizado_em);
     assert.ok(Number.isFinite(Date.parse(saved.criado_em)));
 
-    const minimal = await postProperty({ descricao: "", rua: "", numero: "", pavimentos: "", quartos: "", banheiros: "", ativo: "0" });
+    const minimal = await postProperty({ nome: "Imóvel inativo de teste", descricao: "", rua: "", numero: "", pavimentos: "", quartos: "", banheiros: "", ativo: "0" });
     assert.equal(minimal.status, 201);
     const { id: minimalId } = await minimal.json();
     const { rows: [minimalSaved] } = await db.execute({ sql: "SELECT * FROM imoveis WHERE id = ?", args: [minimalId] });
@@ -198,6 +198,16 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.equal(minimalSaved.quartos, 0);
     assert.equal(minimalSaved.banheiros, 0);
     assert.equal(minimalSaved.ativo, 0);
+
+    const publicWithoutPhotos = await (await fetch(`${base}/empreendimentos`)).text();
+    assert.equal((publicWithoutPhotos.match(/<article[^>]*data-variant="public"[\s\S]*?<\/article>/g) ?? []).length, 1);
+    assert.ok(publicWithoutPhotos.includes("Sobrado de teste"));
+    assert.ok(publicWithoutPhotos.includes("Nenhuma foto adicionada"));
+    assert.ok(publicWithoutPhotos.includes("Descrição de teste"));
+    assert.ok(publicWithoutPhotos.includes("Permite animais"));
+    assert.match(publicWithoutPhotos, /R\$\s*123\.456,78/);
+    assert.ok(!publicWithoutPhotos.includes("Imóvel inativo de teste"));
+    assert.ok(!publicWithoutPhotos.includes("Villa Horizonte"));
 
     const listing = await (await fetch(`${base}/admin/imoveis`, { headers: { cookie } })).text();
     assert.ok(listing.includes(`/admin/imoveis/${id}/editar`));
@@ -215,7 +225,7 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.equal(editPage.status, 200);
     const editHtml = await editPage.text();
     const editHeading = /<h1>([^<]*)<\/h1>/.exec(editHtml)?.[1] ?? "";
-    assert.equal(decode(editHeading), `Editar "${property.nome}"`);
+    assert.equal(decode(editHeading), `Editar ${property.nome}`);
     assert.ok(editHtml.includes('value="123456.78"'));
     assert.ok(editHtml.includes('value="Rua das Flores"'));
     assert.match(editHtml, /Avançar/);
@@ -275,6 +285,17 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.ok(imagePage.includes(second.url));
     assert.ok(imagePage.includes(first.url));
 
+    const publicWithPhotos = await (await fetch(`${base}/empreendimentos`)).text();
+    const publicCards = publicWithPhotos.match(/<article[^>]*data-variant="public"[\s\S]*?<\/article>/g) ?? [];
+    assert.equal(publicCards.length, 1);
+    assert.ok(publicCards[0].includes(first.url));
+    assert.ok(publicCards[0].includes(second.url));
+    assert.ok(publicCards[0].indexOf(second.url) < publicCards[0].indexOf(first.url));
+    const home = await (await fetch(base)).text();
+    assert.ok(home.includes(second.url));
+    assert.ok(!home.includes(first.url));
+    assert.ok(!home.includes("Villa Horizonte"));
+
     async function putProperty(overrides = {}, session = cookie, origin = base, propertyId = id) {
       const body = new FormData();
       for (const [key, value] of Object.entries({ ...property, ...overrides })) body.set(key, value);
@@ -302,6 +323,13 @@ test("HTTP login, protected property management, forged cookies, CSRF and logout
     assert.ok(renderedCards[0].includes(first.url));
     assert.ok(renderedCards[0].includes(second.url));
     assert.ok(renderedCards[0].indexOf(second.url) < renderedCards[0].indexOf(first.url));
+
+    const publicAfterDeactivation = await (await fetch(`${base}/empreendimentos`)).text();
+    assert.ok(publicAfterDeactivation.includes("Nenhum empreendimento disponível no momento."));
+    assert.doesNotMatch(publicAfterDeactivation, /<article[^>]*data-variant="public"/);
+    assert.ok(!publicAfterDeactivation.includes(second.url));
+    const homeAfterDeactivation = await (await fetch(base)).text();
+    assert.ok(!homeAfterDeactivation.includes(second.url));
 
     const logout = await fetch(`${base}/admin/imoveis`, { method: "POST", headers: { cookie, origin: base }, body: actionForm(html), redirect: "manual" });
     assert.equal(logout.status, 303);

@@ -16,6 +16,7 @@ function mapSummary(row: Row): StoredPropertySummary {
     tipo_id: Number(row.tipo_id),
     tipo_nome: String(row.tipo_nome),
     nome: String(row.nome),
+    descricao: row.descricao === null ? null : String(row.descricao),
     cidade: String(row.cidade),
     bairro: String(row.bairro),
     metros_quadrados: Number(row.metros_quadrados),
@@ -24,15 +25,21 @@ function mapSummary(row: Row): StoredPropertySummary {
     banheiros: Number(row.banheiros),
     valor_centavos: Number(row.valor_centavos),
     ativo: Number(row.ativo) === 1,
+    tem_piscina: Number(row.tem_piscina) === 1,
+    tem_churrasqueira: Number(row.tem_churrasqueira) === 1,
+    tem_quadra: Number(row.tem_quadra) === 1,
+    tem_parquinho: Number(row.tem_parquinho) === 1,
+    permite_animais: Number(row.permite_animais) === 1,
     imageKeys: [],
   };
 }
 
 export async function findProperties(filters: PropertyFilters): Promise<StoredPropertySummary[]> {
   const { rows } = await getDb().execute({
-    sql: `SELECT CAST(i.id AS TEXT) AS id, i.tipo_id, t.nome AS tipo_nome, i.nome,
+    sql: `SELECT CAST(i.id AS TEXT) AS id, i.tipo_id, t.nome AS tipo_nome, i.nome, i.descricao,
       i.cidade, i.bairro, i.metros_quadrados, i.vagas_garagem, i.quartos,
-      i.banheiros, i.valor_centavos, i.ativo, img.storage_key AS image_key
+      i.banheiros, i.valor_centavos, i.ativo, i.tem_piscina, i.tem_churrasqueira,
+      i.tem_quadra, i.tem_parquinho, i.permite_animais, img.storage_key AS image_key
       FROM imoveis i JOIN tipos_imoveis t ON t.id = i.tipo_id
       LEFT JOIN imagens_imoveis img ON img.imovel_id = i.id
       WHERE (? = '' OR instr(lower(i.nome || ' ' || i.cidade || ' ' || i.bairro), lower(?)) > 0)

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import type { Property } from "../property.types";
+import AnimatedContent from "@/components/ui/animated-content";
+import type { PublicProperty } from "../property.types";
 import PropertyCard from "./property-card";
 import PropertyIcon from "./property-icon";
 import styles from "./property-listing.module.css";
@@ -9,11 +10,11 @@ import styles from "./property-listing.module.css";
 const emptyFilters = { search: "", city: "", type: "", bedrooms: "" };
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
 
-export default function PropertyListing({ properties }: { properties: Property[] }) {
+export default function PropertyListing({ properties }: { properties: PublicProperty[] }) {
   const resultsRef = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState(emptyFilters);
   const [filters, setFilters] = useState(emptyFilters);
-  const [sort, setSort] = useState("featured");
+  const [sort, setSort] = useState("recent");
   const cities = [...new Set(properties.map((property) => property.city))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const types = [...new Set(properties.map((property) => property.type))];
   const hasFilters = Object.values(filters).some(Boolean);
@@ -46,7 +47,7 @@ export default function PropertyListing({ properties }: { properties: Property[]
 
   return (
     <>
-      <section className={styles.searchSection} aria-labelledby="catalog-heading">
+      <AnimatedContent as="section" className={styles.searchSection} aria-labelledby="catalog-heading" trigger="mount" distance={20} duration={0.65} initialOpacity={0.55}>
         <form id="catalogo" className={styles.filters} onSubmit={search} role="search" aria-label="Buscar empreendimentos">
           <div className={styles.filterTitle}><PropertyIcon name="filter" /><h1 id="catalog-heading">Encontre seu imóvel</h1></div>
           <label className={styles.search} htmlFor="property-search"><PropertyIcon name="search" /><input id="property-search" type="search" aria-label="Busque por nome, bairro ou cidade" placeholder="Busque por nome, bairro ou cidade" value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
@@ -57,19 +58,37 @@ export default function PropertyListing({ properties }: { properties: Property[]
             <button className={styles.submit} type="submit"><PropertyIcon name="search" />Buscar imóveis</button>
           </div>
         </form>
-      </section>
+      </AnimatedContent>
       <section id="catalog-results" ref={resultsRef} className={styles.section} aria-label="Resultados da busca de empreendimentos">
         <div className={styles.resultBar}>
           <div className={styles.resultCount}><p role="status" aria-live="polite"><strong>{results.length}</strong> {results.length === 1 ? "empreendimento encontrado" : "empreendimentos encontrados"}{filters.search && <> para “{filters.search}”</>}</p>{hasFilters && <button type="button" onClick={clearFilters} className={styles.clear}>Limpar filtros</button>}</div>
-          <div className={styles.sort}><label htmlFor="property-sort">Ordenar por</label><select id="property-sort" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Destaques</option><option value="name">Nome: A a Z</option><option value="largest">Maior área</option><option value="smallest">Menor área</option></select></div>
+          <div className={styles.sort}><label htmlFor="property-sort">Ordenar por</label><select id="property-sort" value={sort} onChange={(event) => setSort(event.target.value)}><option value="recent">Mais recentes</option><option value="name">Nome: A a Z</option><option value="largest">Maior área</option><option value="smallest">Menor área</option></select></div>
         </div>
         {results.length ? (
           <div className={styles.grid}>
             {results.map((property) => (
-              <PropertyCard key={property.id} property={{ ...property, photos: [{ src: property.image, alt: property.alt }, ...(property.gallery ?? [])] }} />
+              <AnimatedContent key={property.id} className={styles.cardAnimation} distance={28} duration={0.75} threshold={0.06}>
+                <PropertyCard property={property} />
+              </AnimatedContent>
             ))}
           </div>
-        ) : <div className={styles.empty}><span><PropertyIcon name="search" /></span><h3>Seu lugar ainda está por aqui.</h3><p>Não encontramos imóveis com esses filtros.<br />Experimente outra busca ou explore todos os empreendimentos.</p><button type="button" className="button" onClick={clearFilters}>Ver todos os empreendimentos</button></div>}
+        ) : (
+          <div className={styles.empty}>
+            <span><PropertyIcon name="search" /></span>
+            {properties.length ? (
+              <>
+                <h3>Seu lugar ainda está por aqui.</h3>
+                <p>Não encontramos imóveis com esses filtros.<br />Experimente outra busca ou explore todos os empreendimentos.</p>
+                <button type="button" className="button" onClick={clearFilters}>Ver todos os empreendimentos</button>
+              </>
+            ) : (
+              <>
+                <h3>Nenhum empreendimento disponível no momento.</h3>
+                <p>Volte em breve para conhecer os novos imóveis cadastrados.</p>
+              </>
+            )}
+          </div>
+        )}
       </section>
     </>
   );

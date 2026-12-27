@@ -182,3 +182,8 @@
   .phoneList { gap: 16px; margin-top: 20px; }
   .bottom { align-items: flex-start; flex-direction: column; gap: 8px; padding-top: 20px; }
 }
+
+.fullWidth {
+  width: calc(100% - 32px);
+  max-width: none;
+}

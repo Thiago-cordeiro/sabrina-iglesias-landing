@@ -2,7 +2,7 @@ import "server-only";
 import { getImagePublicUrl } from "@/lib/r2";
 import { getCurrentAdmin, requireAdmin } from "@/modules/auth/auth.service";
 import { findProperties, findPropertyById, findPropertyTypes, insertProperty, updatePropertyById } from "./property.repository";
-import type { NewProperty, PropertyFilters, PropertySummary } from "./property.types";
+import type { NewProperty, PropertyFilters, PropertySummary, PublicProperty } from "./property.types";
 
 export class PropertyError extends Error {
   constructor(message: string, public readonly status: 400 | 401 | 404 = 400) {
@@ -97,12 +97,41 @@ export function parsePropertyFilters(params: Record<string, string | string[] | 
   };
 }
 
-export async function listProperties(filters: PropertyFilters): Promise<PropertySummary[]> {
-  await requireAdmin();
+async function listPropertiesWithPhotos(filters: PropertyFilters): Promise<PropertySummary[]> {
   const properties = await findProperties(filters);
   return properties.map(({ imageKeys, ...property }) => ({
     ...property,
     photos: imageKeys.map((key, index) => ({ src: getImagePublicUrl(key), alt: `Foto ${index + 1} de ${property.nome}` })),
+  }));
+}
+
+export async function listProperties(filters: PropertyFilters): Promise<PropertySummary[]> {
+  await requireAdmin();
+  return listPropertiesWithPhotos(filters);
+}
+
+export async function listPublicProperties(): Promise<PublicProperty[]> {
+  const properties = await listPropertiesWithPhotos({ busca: "", tipo: "", situacao: "ativo" });
+  return properties.map((property) => ({
+    id: property.id,
+    name: property.nome,
+    type: property.tipo_nome,
+    city: property.cidade,
+    neighborhood: property.bairro,
+    photos: property.photos,
+    bedrooms: property.quartos,
+    area: property.metros_quadrados,
+    parking: property.vagas_garagem,
+    bathrooms: property.banheiros,
+    price: property.valor_centavos / 100,
+    description: property.descricao ?? undefined,
+    features: [
+      ...(property.tem_piscina ? ["Piscina"] : []),
+      ...(property.tem_churrasqueira ? ["Churrasqueira"] : []),
+      ...(property.tem_quadra ? ["Quadra"] : []),
+      ...(property.tem_parquinho ? ["Parquinho"] : []),
+      ...(property.permite_animais ? ["Permite animais"] : []),
+    ],
   }));
 }
 

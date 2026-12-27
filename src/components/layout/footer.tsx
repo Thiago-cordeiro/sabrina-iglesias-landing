@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AnimatedContent from "@/components/ui/animated-content";
 import { socialLinks, whatsappContacts } from "@/config/site";
 import styles from "./footer.module.css";
 
@@ -14,11 +15,11 @@ function Icon({ name }: { name: "instagram" | "facebook" | "linkedin" | "whatsap
   );
 }
 
-export default function Footer({ searchHref = "#empreendimentos" }: { searchHref?: string }) {
+export default function Footer({ searchHref = "#empreendimentos", fullWidth = false }: { searchHref?: string; fullWidth?: boolean }) {
   return (
-    <footer id="contato" className={styles.footer} aria-labelledby="footer-heading">
-      <Image src="/images/about-pool.webp" alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1640px) 96vw, 1608px" className={styles.background} />
-      <div className={styles.panel}>
+    <footer id="contato" className={`${styles.footer}${fullWidth ? ` ${styles.fullWidth}` : ""}`} aria-labelledby="footer-heading">
+      <Image src="/images/about-pool.webp" alt="" fill sizes={fullWidth ? "calc(100vw - 32px)" : "(max-width: 640px) 100vw, (max-width: 1640px) 96vw, 1608px"} className={styles.background} />
+      <AnimatedContent className={styles.panel} distance={24} duration={0.8} stagger={0.09} threshold={0.04}>
         <div className={styles.intro}>
           <a href="#inicio" className={styles.logo} aria-label="HOFIN — início">HOFIN<span aria-hidden="true">*</span></a>
           <h2 id="footer-heading">Vamos encontrar<br />seu novo lugar?</h2>
@@ -50,7 +51,7 @@ export default function Footer({ searchHref = "#empreendimentos" }: { searchHref
           <span>Contatos e redes sociais ilustrativos.</span>
           <a href="#inicio">Voltar ao início</a>
         </div>
-      </div>
+      </AnimatedContent>
     </footer>
   );
 }

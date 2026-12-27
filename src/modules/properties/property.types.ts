@@ -18,23 +18,13 @@ export type PropertyCardData = {
   active?: boolean;
 };
 
-export type Property = {
+export type PublicProperty = PropertyCardData & {
   id: string;
-  name: string;
-  image: string;
-  alt: string;
-  gallery?: PropertyPhoto[];
-  description: string;
-  features: string[];
-  city: string;
-  neighborhood: string;
-  type: "Casa" | "Apartamento";
   bedrooms: number;
   area: number;
   parking: number;
-  price?: number;
-  priceIsIllustrative?: boolean;
-  status: string;
+  bathrooms: number;
+  price: number;
 };
 
 export type PropertyType = {
@@ -77,7 +67,9 @@ export type PropertyImage = {
 
 export type PropertySummary = Pick<AdminProperty,
   "id" | "tipo_id" | "nome" | "cidade" | "bairro" | "metros_quadrados" |
-  "vagas_garagem" | "quartos" | "banheiros" | "valor_centavos" | "ativo"
+  "vagas_garagem" | "quartos" | "banheiros" | "valor_centavos" | "ativo" |
+  "descricao" | "tem_piscina" | "tem_churrasqueira" | "tem_quadra" |
+  "tem_parquinho" | "permite_animais"
 > & { tipo_nome: string; photos: PropertyPhoto[] };
 
 export type PropertyFilters = {

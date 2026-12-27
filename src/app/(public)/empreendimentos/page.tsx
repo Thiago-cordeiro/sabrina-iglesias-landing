@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
+import { Suspense } from "react";
 import Footer from "@/components/layout/footer";
 import PageTransition from "@/components/layout/page-transition";
 import SiteHeader from "@/components/layout/site-header";
 import GradualBlur from "@/components/ui/gradual-blur";
 import PropertyListing from "@/modules/properties/components/property-listing";
-import { propertyCatalog } from "@/modules/properties/data/property-catalog";
+import { listPublicProperties } from "@/modules/properties/property.service";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -12,13 +14,31 @@ export const metadata: Metadata = {
   description: "Encontre o espaço que combina com você. Explore os empreendimentos HOFIN e filtre por cidade, tipo de imóvel e quantidade de quartos.",
 };
 
+async function PropertyCatalog() {
+  await io();
+  const properties = await listPublicProperties().catch(() => null);
+
+  if (properties === null) {
+    return (
+      <section id="catalogo" className={styles.catalogState} role="status">
+        <h1>Não foi possível carregar os empreendimentos.</h1>
+        <p>Atualize a página ou tente novamente em instantes.</p>
+      </section>
+    );
+  }
+
+  return <PropertyListing properties={properties} />;
+}
+
 export default function DevelopmentsPage() {
   return (
     <PageTransition>
       <SiteHeader />
       <main id="inicio" className={styles.page}>
         <a className={styles.skipLink} href="#catalogo">Ir para a busca de imóveis</a>
-        <PropertyListing properties={propertyCatalog} />
+        <Suspense fallback={<p id="catalogo" className={styles.catalogState} role="status">Carregando empreendimentos…</p>}>
+          <PropertyCatalog />
+        </Suspense>
       </main>
       <Footer searchHref="#catalogo" />
       <GradualBlur

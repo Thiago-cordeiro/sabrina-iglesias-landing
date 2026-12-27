@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import AnimatedContent from "@/components/ui/animated-content";
 import { reviews } from "../data/reviews";
 import styles from "./reviews.module.css";
 
@@ -58,7 +59,7 @@ export default function Reviews() {
 
   return (
     <section id="avaliacoes" className={styles.section} aria-labelledby="reviews-heading">
-      <header className={styles.header}>
+      <AnimatedContent as="header" className={styles.header} distance={32} duration={0.8} stagger={0.08}>
         <p className={styles.eyebrow}>Histórias de quem encontrou seu lugar</p>
         <h2 id="reviews-heading" className={styles.heading}>
           Novos endereços.<br /><strong>Boas histórias para contar.</strong>
@@ -69,9 +70,9 @@ export default function Reviews() {
           <span className={styles.summaryLabel}>Confiança em cada conquista</span>
         </div>
         <p className={styles.note}>Depoimentos e avaliações ilustrativos.</p>
-      </header>
+      </AnimatedContent>
 
-      <div className={styles.content}>
+      <AnimatedContent className={styles.content} distance={24} duration={0.75} stagger={0.1}>
         <div className={styles.intro}>
           <svg className={styles.quoteIcon} width="64" height="52" viewBox="0 0 64 52" fill="currentColor" aria-hidden="true">
             <path d="M0 28C0 11 8 2 25 0v11C16 12 12 17 12 24h13v28H0V28Zm37 0C37 11 45 2 62 0v11c-9 1-13 6-13 13h13v28H37V28Z" />
@@ -106,7 +107,7 @@ export default function Reviews() {
             </li>
           ))}
         </ul>
-      </div>
+      </AnimatedContent>
     </section>
   );
 }

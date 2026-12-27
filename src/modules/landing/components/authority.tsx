@@ -1,4 +1,5 @@
 import Image from "next/image";
+import AnimatedContent from "@/components/ui/animated-content";
 import { whatsappContacts } from "@/config/site";
 import { companyStats } from "../data/company-stats";
 import styles from "./authority.module.css";
@@ -6,7 +7,7 @@ import styles from "./authority.module.css";
 export default function Authority() {
   return (
     <section className={styles.section} aria-labelledby="authority-heading">
-      <div className={styles.content}>
+      <AnimatedContent className={styles.content} distance={32} duration={0.8} stagger={0.09}>
         <p className={styles.eyebrow}>A confiança se constrói com histórias.</p>
         <h2 id="authority-heading" className={styles.heading}>
           Conectamos pessoas.<br />Realizamos conquistas.
@@ -28,8 +29,8 @@ export default function Authority() {
           Anuncie com a gente
         </a>
         <p className={styles.note}>Números ilustrativos para apresentação.</p>
-      </div>
-      <div className={styles.imagePanel}>
+      </AnimatedContent>
+      <AnimatedContent className={styles.imagePanel} distance={0} duration={0.9} initialOpacity={0.35}>
         <Image
           src="/images/about-interior.webp"
           alt="Sala de estar contemporânea com ambientes integrados e vista para o mar."
@@ -37,7 +38,7 @@ export default function Authority() {
           sizes="(max-width: 800px) 100vw, (max-width: 1640px) 40vw, 643px"
           className={styles.image}
         />
-      </div>
+      </AnimatedContent>
     </section>
   );
 }
