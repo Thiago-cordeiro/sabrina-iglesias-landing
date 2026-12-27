@@ -5,7 +5,6 @@
   align-items: flex-end;
   width: calc(100% - 32px);
   max-width: 1608px;
-  min-height: 690px;
   margin: 0 auto 16px;
   overflow: hidden;
   border-radius: 20px;
@@ -35,7 +34,6 @@
   align-items: start;
   gap: 36px clamp(24px, 3vw, 48px);
   width: 100%;
-  margin-top: 210px;
   border: 1px solid #ffffff29;
   border-radius: 16px;
   padding: clamp(28px, 3.2vw, 52px);
@@ -160,7 +158,6 @@
 @media (max-width: 640px) {
   .footer {
     width: calc(100% - 16px);
-    min-height: auto;
     margin-bottom: 8px;
     border-radius: 14px;
     padding: 12px;
@@ -169,7 +166,6 @@
   .panel {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-    margin-top: 180px;
     border-radius: 12px;
     padding: 28px 22px 18px;
   }

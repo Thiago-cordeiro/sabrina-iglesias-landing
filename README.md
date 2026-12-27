@@ -60,3 +60,15 @@ O alias `@/` aponta para `src/`. O catálogo público usa dados ilustrativos. O 
 - `npm run test:auth:http` sobe um servidor local isolado e testa o fluxo de acesso.
 - `npm run admin:create -- email@exemplo.com` cria uma conta administrativa.
 - `npm run admin:reset-password -- email@exemplo.com` redefine a senha de uma conta administrativa.
+
+## Carga de dados para homologação
+
+O script `scripts/seed-properties.mjs` usa seis imóveis fictícios e doze imagens arquitetônicas geradas por IA, em `scripts/seed-assets/`. Os registros ficam ativos no catálogo; execute a carga somente com o `.env` apontando para o banco e o bucket de homologação, e não use esses anúncios em produção.
+
+```bash
+node scripts/seed-properties.mjs --dry-run
+node scripts/seed-properties.mjs --apply
+node --test tests/integration/seed-properties.test.mjs
+```
+
+O primeiro comando revisa os imóveis e valida as imagens sem acessar os serviços externos. O segundo envia as imagens para o prefixo `imoveis/homologacao-v1/` no R2 e associa as imagens aos imóveis no Turso. Imóveis já cadastrados com o mesmo nome e cidade são ignorados.
