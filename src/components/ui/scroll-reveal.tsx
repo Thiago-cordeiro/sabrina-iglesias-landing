@@ -50,7 +50,12 @@ export default function ScrollReveal({
 
       gsap.registerPlugin(ScrollTrigger);
       media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
+      media.add({
+        motion: "(prefers-reduced-motion: no-preference)",
+        desktop: "(width > 800px)",
+      }, (context) => {
+        if (!context.conditions?.motion) return;
+
         const state = { progress: 0 };
         const gap = Math.max(0, stagger);
         const span = 0.5;
@@ -84,7 +89,7 @@ export default function ScrollReveal({
         });
 
         render();
-        if (baseRotation) {
+        if (baseRotation && context.conditions.desktop) {
           timeline.fromTo(element, { rotate: baseRotation, transformOrigin: "0% 50%" }, { rotate: 0 }, 0);
         }
         timeline.to(state, { progress: 1, onUpdate: render }, 0);
