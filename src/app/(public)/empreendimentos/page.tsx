@@ -36,7 +36,7 @@ export default function DevelopmentsPage() {
       <SiteHeader />
       <main id="inicio" className={styles.page}>
         <a className={styles.skipLink} href="#catalogo">Ir para a busca de imóveis</a>
-        <Suspense fallback={<p id="catalogo" className={styles.catalogState} role="status">Carregando empreendimentos…</p>}>
+        <Suspense fallback={<PropertyListing properties={[]} loading />}>
           <PropertyCatalog />
         </Suspense>
       </main>

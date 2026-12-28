@@ -62,3 +62,21 @@
   .card[data-variant="public"] .viewButton { width: 100%; justify-content: center; }
   .detailBody { padding: 22px; }
 }
+
+.skeletonMedia,
+.skeletonLine,
+.skeletonButton {
+  background: #e8eef7;
+  animation: skeletonPulse 1.6s ease-in-out infinite;
+}
+.skeletonMedia { aspect-ratio: var(--property-card-image-ratio); border-radius: var(--property-card-image-radius); }
+.skeletonLine { display: inline-block; max-width: 100%; height: 1em; border-radius: 4px; vertical-align: middle; }
+.skeletonHeading { display: flex; align-items: center; min-height: var(--control-height); margin-bottom: 12px; font-size: clamp(1.375rem, 2vw, 1.75rem); }
+.skeletonLocation { min-height: 1.6em; }
+.skeletonButton { width: 190px; border-color: transparent; }
+@keyframes skeletonPulse {
+  50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeletonMedia, .skeletonLine, .skeletonButton { animation: none; }
+}
