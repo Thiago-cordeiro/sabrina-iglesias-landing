@@ -80,3 +80,5 @@
 @media (prefers-reduced-motion: reduce) {
   .skeletonMedia, .skeletonLine, .skeletonButton { animation: none; }
 }
+
+.viewButton[href]:hover { background: var(--color-menu); border-color: var(--color-menu); }

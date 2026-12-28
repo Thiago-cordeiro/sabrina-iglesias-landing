@@ -35,10 +35,11 @@ type Props = {
   property: PropertyCardData;
   variant?: "public" | "admin" | "preview";
   editHref?: string;
+  detailsHref?: string;
   prioritizeCover?: boolean;
 };
 
-export default function PropertyCard({ property, variant = "public", editHref, prioritizeCover = false }: Props) {
+export default function PropertyCard({ property, variant = "public", editHref, detailsHref, prioritizeCover = false }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -91,9 +92,9 @@ export default function PropertyCard({ property, variant = "public", editHref, p
         )}
         {hasDetails && (
           <div className={styles.footer}>
-            <button type="button" className={styles.viewButton} disabled>
+            {detailsHref ? <Link href={detailsHref} className={styles.viewButton}>Ver empreendimento <PropertyIcon name="arrow-up-right" /></Link> : <button type="button" className={styles.viewButton} disabled>
               Ver empreendimento <PropertyIcon name="arrow-up-right" />
-            </button>
+            </button>}
           </div>
         )}
         {editHref && (
@@ -124,3 +125,4 @@ export default function PropertyCard({ property, variant = "public", editHref, p
     </article>
   );
 }
+

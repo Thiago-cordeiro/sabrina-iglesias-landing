@@ -1,4 +1,5 @@
 import "server-only";
+import { findPropertyImages } from "./property-image.repository";
 import { getImagePublicUrl } from "@/lib/r2";
 import { getCurrentAdmin, requireAdmin } from "@/modules/auth/auth.service";
 import { findProperties, findPropertyById, findPropertyTypes, insertProperty, updatePropertyById } from "./property.repository";
@@ -135,6 +136,18 @@ export async function listPublicProperties(): Promise<PublicProperty[]> {
   }));
 }
 
+export async function getPublicProperty(id: string) {
+  if (!isPropertyId(id)) return null;
+  const property = await findPropertyById(id);
+  if (!property?.ativo) return null;
+  const [types, images] = await Promise.all([findPropertyTypes(), findPropertyImages(id)]);
+  const photos = images.sort((a, b) => Number(b.principal) - Number(a.principal)).map((image, index) => ({
+    src: getImagePublicUrl(image.storage_key),
+    alt: `Foto ${index + 1} de ${property.nome}`,
+  }));
+  return { ...property, tipo_nome: types.find((type) => type.id === property.tipo_id)?.nome ?? "Imóvel", photos };
+}
+
 export async function getProperty(id: string) {
   await requireAdmin();
   return isPropertyId(id) ? findPropertyById(id) : null;
@@ -161,3 +174,4 @@ export async function updateProperty(id: string, form: FormData) {
   if (!(await findPropertyById(id))) throw new PropertyError("Imóvel não encontrado.", 404);
   throw new PropertyError("Selecione um tipo de imóvel válido.");
 }
+

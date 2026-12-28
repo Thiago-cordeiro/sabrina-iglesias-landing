@@ -17,7 +17,7 @@ function mapImage(row: Row): StoredImage {
   };
 }
 
-export async function findPropertyImages(propertyId: string) {
+export async function findPropertyImages(propertyId: string): Promise<StoredImage[]> {
   const { rows } = await getDb().execute({ sql: selectImages, args: [propertyId] });
   return rows.map(mapImage);
 }
@@ -82,3 +82,4 @@ export async function movePropertyImage(propertyId: string, imageId: string, dir
     transaction.close();
   }
 }
+

@@ -94,7 +94,7 @@ export default function PropertyListing({ properties, loading = false }: { prope
           <>
             <div className={styles.grid}>
               {results.slice(0, visibleCount).map((property, index) => (
-                <PropertyCard key={property.id} property={property} prioritizeCover={index === 0} />
+                <PropertyCard key={property.id} property={property} detailsHref={`/empreendimentos/${property.id}`} prioritizeCover={index === 0} />
               ))}
             </div>
             {visibleCount < results.length && (
@@ -122,3 +122,4 @@ export default function PropertyListing({ properties, loading = false }: { prope
     </>
   );
 }
+
