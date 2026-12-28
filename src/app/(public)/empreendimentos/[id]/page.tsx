@@ -88,5 +88,5 @@ async function PropertyDetails({ params }: Props) {
 }
 
 export default function DevelopmentPage({ params }: Props) {
-  return <PageTransition><SiteHeader /><main id="inicio" className={styles.page}><Suspense fallback={<div className={styles.loading} role="status">Carregando empreendimento…</div>}><PropertyDetails params={params} /></Suspense></main><Footer searchHref="/empreendimentos#catalogo" /></PageTransition>;
+  return <PageTransition><Suspense fallback={null}><SiteHeader /></Suspense><main id="inicio" className={styles.page}><Suspense fallback={<div className={styles.loading} role="status">Carregando empreendimento…</div>}><PropertyDetails params={params} /></Suspense></main><Footer searchHref="/empreendimentos#catalogo" /></PageTransition>;
 }
