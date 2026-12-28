@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import type { PropertyCardData } from "../property.types";
 import PropertyCardCarousel from "./property-card-carousel";
 import PropertyIcon from "./property-icon";
@@ -35,12 +35,17 @@ type Props = {
   property: PropertyCardData;
   variant?: "public" | "admin" | "preview";
   editHref?: string;
+  prioritizeCover?: boolean;
 };
 
-export default function PropertyCard({ property, variant = "public", editHref }: Props) {
+export default function PropertyCard({ property, variant = "public", editHref, prioritizeCover = false }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const openDetails = () => dialogRef.current?.showModal();
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const openDetails = () => {
+    setDetailsOpen(true);
+    dialogRef.current?.showModal();
+  };
   const hasDetails = variant !== "admin";
   const Heading = variant === "admin" ? "h2" : "h3";
   const name = property.name || "Nome do imóvel";
@@ -58,6 +63,8 @@ export default function PropertyCard({ property, variant = "public", editHref }:
             key={JSON.stringify(property.photos.map((photo) => photo.src))}
             photos={property.photos}
             name={name}
+            prioritizeCover={prioritizeCover}
+            optimizeImages={variant === "public"}
             onOpen={hasDetails ? openDetails : undefined}
           />
         ) : (
@@ -97,10 +104,10 @@ export default function PropertyCard({ property, variant = "public", editHref }:
           </div>
         )}
       </div>
-      {hasDetails && <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+      {hasDetails && <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onClose={() => setDetailsOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
         <div className={styles.dialogContent}>
           <button type="button" className={styles.close} onClick={() => dialogRef.current?.close()} aria-label="Fechar detalhes" autoFocus><PropertyIcon name="close" /></button>
-          {cover && <div className={styles.detailImage}><Image src={cover.src} alt={cover.alt} fill unoptimized={/^https?:\/\//.test(cover.src)} sizes="(max-width: 720px) 90vw, 680px" className={styles.image} /></div>}
+          {detailsOpen && cover && <div className={styles.detailImage}><Image src={cover.src} alt={cover.alt} fill unoptimized={variant !== "public" && /^https?:\/\//.test(cover.src)} sizes="(max-width: 720px) 90vw, 680px" className={styles.image} /></div>}
           <div className={styles.detailBody} data-cover={Boolean(cover)}>
             <p className={styles.type}>{type}{property.status && ` · ${property.status}`}</p>
             <h2 id={titleId}>{name}</h2>

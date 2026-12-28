@@ -1,13 +1,14 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import AnimatedContent from "@/components/ui/animated-content";
+
 import type { PublicProperty } from "../property.types";
 import PropertyCard from "./property-card";
 import PropertyCardSkeleton from "./property-card-skeleton";
 import PropertyIcon from "./property-icon";
 import styles from "./property-listing.module.css";
 
+const PAGE_SIZE = 6;
 const emptyFilters = { search: "", city: "", type: "", bedrooms: "" };
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
 
@@ -15,6 +16,7 @@ export default function PropertyListing({ properties, loading = false }: { prope
   const resultsRef = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState(emptyFilters);
   const [filters, setFilters] = useState(emptyFilters);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [sort, setSort] = useState("recent");
   const cities = [...new Set(properties.map((property) => property.city))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const types = [...new Set(properties.map((property) => property.type))];
@@ -34,6 +36,7 @@ export default function PropertyListing({ properties, loading = false }: { prope
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setVisibleCount(PAGE_SIZE);
     setFilters({ ...draft, search: draft.search.trim() });
     resultsRef.current?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -42,13 +45,14 @@ export default function PropertyListing({ properties, loading = false }: { prope
   }
 
   function clearFilters() {
+    setVisibleCount(PAGE_SIZE);
     setDraft(emptyFilters);
     setFilters(emptyFilters);
   }
 
   return (
     <>
-      <AnimatedContent as="section" className={styles.searchSection} aria-labelledby="catalog-heading" trigger="mount" distance={loading ? 0 : 20} duration={0.65} initialOpacity={0.55}>
+      <section className={styles.searchSection} aria-labelledby="catalog-heading">
         <form id="catalogo" className={styles.filters} onSubmit={search} inert={loading} role="search" aria-label="Buscar empreendimentos">
           <div className={styles.filterTitle}><PropertyIcon name="filter" /><h1 id="catalog-heading">Encontre seu imóvel</h1></div>
           <label className={styles.search} htmlFor="property-search"><PropertyIcon name="search" /><input id="property-search" type="search" aria-label="Busque por nome, bairro ou cidade" placeholder="Busque por nome, bairro ou cidade" value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
@@ -59,24 +63,31 @@ export default function PropertyListing({ properties, loading = false }: { prope
             <button className={styles.submit} type="submit"><PropertyIcon name="search" />Buscar imóveis</button>
           </div>
         </form>
-      </AnimatedContent>
+      </section>
       <section id="catalog-results" ref={resultsRef} className={styles.section} aria-label="Resultados da busca de empreendimentos" aria-busy={loading}>
         <div className={styles.resultBar}>
           <div className={styles.resultCount}><p role="status" aria-live="polite">{loading ? "Carregando empreendimentos…" : <><strong>{results.length}</strong> {results.length === 1 ? "empreendimento encontrado" : "empreendimentos encontrados"}{filters.search && <> para “{filters.search}”</>}</>}</p>{hasFilters && <button type="button" onClick={clearFilters} className={styles.clear}>Limpar filtros</button>}</div>
-          <div className={styles.sort}><label htmlFor="property-sort">Ordenar por</label><select id="property-sort" disabled={loading} value={sort} onChange={(event) => setSort(event.target.value)}><option value="recent">Mais recentes</option><option value="name">Nome: A a Z</option><option value="largest">Maior área</option><option value="smallest">Menor área</option></select></div>
+          <div className={styles.sort}><label htmlFor="property-sort">Ordenar por</label><select id="property-sort" disabled={loading} value={sort} onChange={(event) => { setSort(event.target.value); setVisibleCount(PAGE_SIZE); }}><option value="recent">Mais recentes</option><option value="name">Nome: A a Z</option><option value="largest">Maior área</option><option value="smallest">Menor área</option></select></div>
         </div>
         {loading ? (
           <div className={styles.grid}>
             {Array.from({ length: 3 }, (_, index) => <PropertyCardSkeleton key={index} />)}
           </div>
         ) : results.length ? (
-          <div className={styles.grid}>
-            {results.map((property) => (
-              <AnimatedContent key={property.id} className={styles.cardAnimation} distance={28} duration={0.75} threshold={0.06}>
-                <PropertyCard property={property} />
-              </AnimatedContent>
-            ))}
-          </div>
+          <>
+            <div className={styles.grid}>
+              {results.slice(0, visibleCount).map((property, index) => (
+                <PropertyCard key={property.id} property={property} prioritizeCover={index === 0} />
+              ))}
+            </div>
+            {visibleCount < results.length && (
+              <div className={styles.more}>
+                <button type="button" className="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+                  Carregar mais empreendimentos
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className={styles.empty}>
             <span><PropertyIcon name="search" /></span>

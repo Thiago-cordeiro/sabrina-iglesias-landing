@@ -9,9 +9,11 @@ type Props = {
   photos: PropertyPhoto[];
   name: string;
   onOpen?: () => void;
+  prioritizeCover?: boolean;
+  optimizeImages?: boolean;
 };
 
-export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
+export default function PropertyCardCarousel({ photos, name, onOpen, prioritizeCover = false, optimizeImages = false }: Props) {
   const galleryRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
@@ -114,6 +116,7 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
         <span className={styles.stage} data-direction={slide.direction}>
           {photos.map((photo, index) => {
             const active = index === slide.current;
+            if (!active && index !== slide.previous) return null;
             const pose = active ? (slide.previous === -1 ? "current" : "incoming") : index === slide.previous ? "outgoing" : "hidden";
 
             return (
@@ -122,7 +125,9 @@ export default function PropertyCardCarousel({ photos, name, onOpen }: Props) {
                   src={photo.src}
                   alt={photo.alt}
                   fill
-                  unoptimized={/^https?:\/\//.test(photo.src)}
+                  unoptimized={!optimizeImages && /^https?:\/\//.test(photo.src)}
+                  loading={prioritizeCover && index === 0 ? "eager" : "lazy"}
+                  fetchPriority={prioritizeCover && index === 0 ? "high" : undefined}
                   sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1000px) 46vw, 420px"
                   className={styles.image}
                   draggable={false}
