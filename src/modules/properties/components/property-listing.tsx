@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { PublicProperty } from "../property.types";
 import PropertyCard from "./property-card";
@@ -14,6 +14,7 @@ const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u0
 
 export default function PropertyListing({ properties, loading = false }: { properties: PublicProperty[]; loading?: boolean }) {
   const resultsRef = useRef<HTMLElement>(null);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState(emptyFilters);
   const [filters, setFilters] = useState(emptyFilters);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -33,6 +34,22 @@ export default function PropertyListing({ properties, loading = false }: { prope
     if (sort === "smallest") return a.area - b.area;
     return 0;
   });
+
+  const totalResults = results.length;
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (loading || !target || visibleCount >= totalResults) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setVisibleCount((count) => Math.min(count + PAGE_SIZE, totalResults));
+    }, { rootMargin: "0px 0px 400px 0px" });
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [loading, visibleCount, totalResults, filters, sort]);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,11 +98,7 @@ export default function PropertyListing({ properties, loading = false }: { prope
               ))}
             </div>
             {visibleCount < results.length && (
-              <div className={styles.more}>
-                <button type="button" className="button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
-                  Carregar mais empreendimentos
-                </button>
-              </div>
+              <div ref={loadMoreRef} className={styles.loadMoreSentinel} aria-hidden="true" />
             )}
           </>
         ) : (
